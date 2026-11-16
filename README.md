@@ -32,7 +32,7 @@ Create processorsim's development environment with uv.
 To run tests, run the following command(inside the local repo directory).
 
 ```bash
-  yamlfmtDir="/path/to/yamlfmt/directory/" uv run ./testLocal.sh
+  yamlfmtDir="/path/to/yamlfmt/directory/" uv run --locked ./testLocal.sh
 ```
 
 Make sure to set the environment variable `yamlfmtDir` appropriately.
