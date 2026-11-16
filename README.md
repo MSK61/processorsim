@@ -12,11 +12,6 @@ A simulator for program execution on pipelined processors
 ![Written in Python](https://img.shields.io/static/v1?label=&message=Python&color=3C78A9&logo=python&logoColor=FFFFFF)
 
 
-## Usage/Examples
-
-Check the [examples](examples) directory for how to use the API. [tests/test_whole.py](tests/test_whole.py) on the other hand illustrates how to use [processor_sim.py](src/processor_sim.py) as a CLI driver to simulate program executions.
-
-
 ## Requirements
 
 Please refer to [pyproject.toml](pyproject.toml) for the list of dependency packages.
@@ -39,4 +34,9 @@ To run tests, run the following command(inside the local repo directory).
 ```bash
   uv run ./test.sh
 ```
+
+
+## Usage/Examples
+
+Check the [examples](examples) directory for how to use the API. [tests/test_whole.py](tests/test_whole.py) on the other hand illustrates how to use [processor_sim.py](src/processor_sim.py) as a CLI driver to simulate program executions.
 
