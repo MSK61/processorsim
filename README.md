@@ -20,6 +20,8 @@ Check the [examples](examples) directory for how to use the API. [tests/test_who
 ## Requirements
 
 Please refer to [pyproject.toml](pyproject.toml) for the list of dependency packages.
+
+
 ## Installation
 
 Install processorsim with uv.
@@ -29,6 +31,7 @@ Install processorsim with uv.
   uv sync --locked --no-dev
 ```
 
+
 ## Running Tests
 
 To run tests, run the following command(inside the local repo directory).
@@ -36,3 +39,4 @@ To run tests, run the following command(inside the local repo directory).
 ```bash
   uv run ./test.sh
 ```
+
