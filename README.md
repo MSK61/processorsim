@@ -17,9 +17,9 @@ A simulator for program execution on pipelined processors
 Please refer to [pyproject.toml](pyproject.toml) for the list of dependency packages.
 
 
-## Installation
+## Preparing the Development Environment
 
-Install processorsim with uv.
+Create processorsim's development environment with uv.
 
 ```bash
   cd processorsim # local repo directory
