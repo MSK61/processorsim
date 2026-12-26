@@ -172,9 +172,9 @@ class TestPerCap:
         """Test detecting multi-lock paths per capability.
 
         `self` is this test case.
-        The method asserts that multiple locks across a path with different
-        capabilities don't raise an exception as long as single-capability
-        paths don't have multiple locks.
+        The method asserts that multiple locks across a path with
+        different capabilities don't raise an exception as long as
+        single-capability paths don't have multiple locks.
 
         """
         load_proc_desc(

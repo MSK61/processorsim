@@ -77,8 +77,8 @@ def clean_struct(processor: DiGraph) -> None:
 
     `processor` is the processor to clean whose structure.
     The function removes capabilities in each unit that aren't supported
-    in any of its predecessor units. It also removes incompatible edges(those
-    connecting units having no capabilities in common).
+    in any of its predecessor units. It also removes incompatible edges
+    (those connecting units having no capabilities in common).
 
     """
     hw_units = networkx.topological_sort(processor)
