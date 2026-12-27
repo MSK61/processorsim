@@ -47,7 +47,7 @@ test = [
     "nbconvert",
     "types-pyyaml",
     "pyright==1.1.386",
-    "ruff>=0.14.10",
+    "ruff",
     "sphinx",
 ]
 dev = [

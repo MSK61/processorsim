@@ -1115,7 +1115,7 @@ dev = [
     { name = "pytest-cov" },
     { name = "pytest-mypy" },
     { name = "rope" },
-    { name = "ruff", specifier = ">=0.14.10" },
+    { name = "ruff" },
     { name = "sphinx" },
     { name = "types-pyyaml" },
 ]
@@ -1124,7 +1124,7 @@ test = [
     { name = "pyright", specifier = "==1.1.386" },
     { name = "pytest-cov" },
     { name = "pytest-mypy" },
-    { name = "ruff", specifier = ">=0.14.10" },
+    { name = "ruff" },
     { name = "sphinx" },
     { name = "types-pyyaml" },
 ]
