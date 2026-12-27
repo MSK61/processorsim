@@ -44,7 +44,7 @@ import os
 from os.path import join
 
 import pytest
-import test_paths
+import test_env
 import test_type_chks
 
 
@@ -53,7 +53,7 @@ class TestExample:
 
     def test_example(self):
         """Test example execution."""
-        examples_dir = join(test_paths.TEST_DIR, os.pardir, "examples")
+        examples_dir = join(test_env.TEST_DIR, os.pardir, "examples")
         with open(
             join(examples_dir, "unified memory.ipynb"), encoding="utf-8"
         ) as nb_file:

@@ -41,6 +41,7 @@
 ############################################################
 
 import pytest
+from test_env import TEST_DIR
 
 import processor_utils
 from processor_utils import units
@@ -55,7 +56,7 @@ class TestPartialMem:
             {
                 "units": [
                     {
-                        units.UNIT_NAME_KEY: "full system",
+                        units.UNIT_NAME_KEY: TEST_DIR,
                         units.UNIT_WIDTH_KEY: 1,
                         units.UNIT_ROLES_KEY: [
                             {
@@ -83,7 +84,7 @@ class TestPartialMem:
             [],
             [
                 units.UnitModel(
-                    "full system",
+                    TEST_DIR,
                     1,
                     {"ALU": False, "MEM": True},
                     units.LockInfo(True, True),

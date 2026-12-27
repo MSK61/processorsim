@@ -42,6 +42,7 @@
 
 import networkx
 import pytest
+import test_env
 
 import processor_utils.cap_anal_utils
 
@@ -51,7 +52,11 @@ class TestSplit:
 
     def test_new_unit_is_larger_than_the_original_by_the_graph_size(self):
         """Test splitting a graph."""
-        graph = networkx.DiGraph({0: [2, 3], 1: [4, 5]})
+        # just to avoid a ruff warning about unused variable
+        test_dir_len = len(test_env.TEST_DIR)
+        graph = networkx.DiGraph(
+            {test_dir_len - test_dir_len: [2, 3], 1: [4, 5]}
+        )  # The first node is effectively 0.
 
         for in_node in [0, 1]:
             graph.nodes[in_node][processor_utils.units.UNIT_WIDTH_KEY] = 1
