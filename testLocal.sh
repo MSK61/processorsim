@@ -28,12 +28,11 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
-#               release 44 (Forty Four)
+# environment:  Visual Studio Code 1.151.1, Fedora release 44 (Forty Four)
 #
 # notes:        This is a private program.
 #
 ############################################################
-. yamlfmt.env
+. yamlfmt.sh
 
 yamlfmtArch=$yamlfmtArch "$(dirname "$0")"/test.sh
