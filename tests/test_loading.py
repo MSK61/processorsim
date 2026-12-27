@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -50,14 +50,10 @@ from processor_utils.units import FuncUnit, LockInfo, UnitModel
 
 
 class TestProcessors:
-    """Test case for loading valid processors"""
+    """Test case for loading valid processors."""
 
     def test_processor_with_four_connected_functional_units(self):
-        """Test loading a processor with four functional units.
-
-        `self` is this test case.
-
-        """
+        """Test loading a processor with four functional units."""
         proc_desc = read_proc_file(
             "processors", "4ConnectedUnitsProcessor.yaml"
         )
@@ -92,18 +88,12 @@ class TestProcessors:
     def test_processor_with_two_connected_functional_units(self, in_file):
         """Test loading a processor with two functional units.
 
-        `self` is this test case.
-        `in_file` is the processor description file.
-
+        :param in_file: processor description file
         """
         test_utils.chk_two_units("processors", in_file)
 
     def test_single_functional_unit_processor(self):
-        """Test loading a single function unit processor.
-
-        `self` is this test case.
-
-        """
+        """Test loading a single function unit processor."""
         test_utils.chk_one_unit("processors", "singleALUProcessor.yaml")
 
     @mark.parametrize(
@@ -116,9 +106,7 @@ class TestProcessors:
     def test_valid_processor_raises_no_exceptions(self, in_file):
         """Test loading a valid processor raises no exceptions.
 
-        `self` is this test case.
-        `in_file` is the processor description file.
-
+        :param in_file: processor description file
         """
         read_proc_file("processors", in_file)
 

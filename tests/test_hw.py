@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -55,7 +55,7 @@ from processor_utils import units
 
 @frozen
 class _TestExpResults:
-    """Hardware loading test expected results"""
+    """Hardware loading test expected results."""
 
     raw_isa: object
 
@@ -64,7 +64,7 @@ class _TestExpResults:
 
 @frozen
 class _TestInParams:
-    """Hardware loading test input parameters"""
+    """Hardware loading test input parameters."""
 
     capability: object
 
@@ -86,7 +86,7 @@ _HW_CASES = [
 
 
 class TestHwDescLoad:
-    """Test case for loading complete hardware description files"""
+    """Test case for loading complete hardware description files."""
 
     @pytest.mark.parametrize("in_params, exp_results", _HW_CASES)
     def test_hw_load_calls_into_processor_and_isa_load_functions(
@@ -94,12 +94,11 @@ class TestHwDescLoad:
     ):
         """Test loading a full hardware description file.
 
-        `self` is this test case.
-        `in_params` are the test input parameters.
-        `exp_results` are the test expected results.
         The method tests appropriate calls are made to load the
         processor and ISA descriptions.
 
+        :param in_params: test input parameters
+        :param exp_results: test expected results
         """
         lock_info = units.LockInfo(True, True)
         with (
@@ -151,10 +150,9 @@ class TestHwDescLoad:
 def _get_checks(proc_mock, ability_mock, capability):
     """Create the list of mock checks.
 
-    `proc_mock` is the processor loading mock.
-    `ability_mock` is the mock for retrieving abilities.
-    `capability` is the hardware sole capability.
-
+    :param proc_mock: processor loading mock
+    :param ability_mock: mock for retrieving abilities
+    :param capability: hardware sole capability
     """
     return [
         [

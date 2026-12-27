@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.132.1, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -48,14 +48,10 @@ import test_type_chks
 
 
 class TestExample:
-    """Test case for fulfilling complete code coverage"""
+    """Test case for fulfilling complete code coverage."""
 
     def test_example(self):
-        """Test example execution.
-
-        `self` is this test case.
-
-        """
+        """Test example execution."""
         examples_dir = join(test_paths.TEST_DIR, "../examples")
         with open(
             join(examples_dir, "unified memory.ipynb"), encoding="utf-8"

@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.132.1, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -52,7 +52,7 @@ import processor_sim
 
 
 class TestWhole:
-    """Test case for the whole program functionality"""
+    """Test case for the whole program functionality."""
 
     @pytest.mark.parametrize(
         "proc_file_name, prog_file_name, sim_res",
@@ -83,10 +83,8 @@ class TestWhole:
     def test_sim(self, proc_file_name, prog_file_name, sim_res):
         """Test executing a program.
 
-        `self` is this test case.
-        `prog_file_name` is the file name of the program to run.
-        `sim_res` is the expected simulation result.
-
+        :param prog_file_name: file name of the program to run
+        :param sim_res: expected simulation result
         """
         app = typer.Typer()
         app.command()(processor_sim.main)
@@ -110,10 +108,9 @@ class TestWhole:
 def _assert_res(actual_res, exp_res_stream, exp_res):
     """Assert simulation results.
 
-    `actual_res` is the actual simulation results.
-    `exp_res_stream` is the expected simulation results stream.
-    `exp_res` are the expected simulation results.
-
+    :param actual_res: actual simulation results
+    :param exp_res_stream: expected simulation results stream
+    :param exp_res: expected simulation results
     """
     with contextlib.redirect_stdout(exp_res_stream):
         processor_sim.ResultWriter.print_sim_res(exp_res)

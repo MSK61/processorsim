@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.132.1, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -53,7 +53,7 @@ _ACCESS_GR_CTOR = pydash.spread(AccessGroup)
 
 
 class TestAccessPlan:
-    """Test case for register access queues"""
+    """Test case for register access queues."""
 
     @mark.parametrize(
         "queue, result",
@@ -73,10 +73,8 @@ class TestAccessPlan:
     def test_access(self, queue, result):
         """Test requesting access.
 
-        `self` is this test case.
-        `queue` is the access queue under test.
-        `result` is the request result.
-
+        :param queue: access queue under test
+        :param result: request result
         """
         assert RegAccessQueue(queue).can_access(AccessType.READ, 0) == result
 
@@ -87,11 +85,9 @@ class TestAccessPlan:
     def test_removing_requests(self, owner_groups, rem_owners):
         """Test removing requests.
 
-        `self` is this test case.
-        `owner_groups` are the initial queue request owner groups.
-        `rem_owners` are the request owners remaining in the queue after
-                     removal.
-
+        :param owner_groups: initial queue request owner groups
+        :param rem_owners: request owners remaining in the queue after
+                           removal
         """
         queue = RegAccessQueue(
             [AccessGroup(AccessType.READ, group) for group in owner_groups]
@@ -103,7 +99,7 @@ class TestAccessPlan:
 
 
 class TestAddRequests:
-    """Test case for adding requests"""
+    """Test case for adding requests."""
 
     @mark.parametrize(
         "reqs, result_queue",
@@ -143,10 +139,8 @@ class TestAddRequests:
     def test_adding_requests(self, reqs, result_queue):
         """Test adding requests.
 
-        `self` is this test case.
-        `reqs` are the requests to add.
-        `result_queue` is the result queue.
-
+        :param reqs: requests to add
+        :param result_queue: result queue
         """
         builder = reg_access.RegAccQBuilder()
 

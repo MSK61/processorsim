@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -47,14 +47,10 @@ from processor_utils import units
 
 
 class TestPartialMem:
-    """Test case for partial memory access"""
+    """Test case for partial memory access."""
 
     def test_partial_mem_access(self):
-        """Test loading a processor with partial memory access.
-
-        `self` is this test case.
-
-        """
+        """Test loading a processor with partial memory access."""
         assert processor_utils.load_proc_desc(
             {
                 "units": [

@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.132.1, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -48,7 +48,7 @@ from attr import field, frozen
 
 
 class AccessType(enum.Enum):
-    """Access type"""
+    """Access type."""
 
     READ = auto()
 
@@ -57,7 +57,7 @@ class AccessType(enum.Enum):
 
 @frozen
 class AccessGroup:
-    """Access group"""
+    """Access group."""
 
     access_type: object
 
@@ -67,25 +67,22 @@ class AccessGroup:
 def _rev_groups(
     lst: collections.abc.Reversible[AccessGroup],
 ) -> list[AccessGroup]:
-    """Return the reversed list of the given one.
-
-    `lst` is the list to reverse.
-
+    """
+    :param lst: list to reverse
+    :return: reversed list of the given one
     """
     return list(reversed(lst))
 
 
 @frozen
 class RegAccessQueue:
-    """Access request queue for a single register"""
+    """Access request queue for a single register."""
 
     def can_access(self, req_type: object, req_owner: object) -> bool:
         """Request access to the register.
 
-        `self` is this access request queue.
-        `req_type` is the request type.
-        `req_owner` is the request owner.
-
+        :param req_type: request type
+        :param req_owner: request owner
         """
         return (
             req_type == self._queue[-1].access_type
@@ -95,9 +92,7 @@ class RegAccessQueue:
     def dequeue(self, req_owner: object) -> None:
         """Remove a request from this queue.
 
-        `self` is this access request queue.
-        `req_owner` is the request owner.
-
+        :param req_owner: request owner
         """
         self._queue[-1].reqs.remove(req_owner)
 
@@ -114,15 +109,13 @@ class RegAccessQueue:
 
 @frozen
 class RegAccQBuilder:
-    """Access request queue builder"""
+    """Access request queue builder."""
 
     def append(self, req_type: AccessType, req_owner: int) -> None:
         """Append a new read request to the built queue.
 
-        `self` is this access queue builder.
-        `req_type` is the request type.
-        `req_owner` is the request owner.
-
+        :param req_type: request type
+        :param req_owner: request owner
         """
         if not self._can_merge(req_type):
             self._queue.append(AccessGroup(req_type))
@@ -130,19 +123,13 @@ class RegAccQBuilder:
         self._queue[-1].reqs.add(req_owner)
 
     def create(self) -> RegAccessQueue:
-        """Create the request access queue.
-
-        `self` is this access queue builder.
-
-        """
+        """Create the request access queue."""
         return RegAccessQueue(self._queue)
 
     def _can_merge(self, req_type: object) -> bool:
         """Test if the given request can be merged with the last one.
 
-        `self` is this access queue builder.
-        `req_type` is the request type.
-
+        :param req_type: request type
         """
         return (
             req_type == AccessType.READ

@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.132.1, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -65,43 +65,36 @@ def sorted_tuple(
 ) -> tuple[Any, ...]:
     """Sort the elements.
 
-    `elems` are the elements to sort.
-    `key` is the key function used for sorting, defaulting to None.
-
+    :param elems: elements to sort
+    :param key: key function used for sorting
     """
     return tuple(sorted(elems, key=key))
 
 
 @frozen(repr=False)
 class _IndexedSetBase(abc.ABC, Generic[_T]):
-    """Indexed set base class"""
+    """Indexed set base class."""
 
     def __repr__(self) -> str:
-        """Return the official string of this indexed set.
-
-        `self` is this indexed set.
-
+        """
+        :return: official string of this indexed set
         """
         return format_obj(type(self).__name__, [repr(self._std_form_map)])
 
     def get(self, elem: _T) -> Optional[_T]:
-        """Retrieve the elem in this set matching the given one.
-
-        `self` is this set.
-        `elem` is the element to look up in this set.
-        The method returns the element in this set that matches the
-        given one, or None if none exists.
-
+        """
+        :param elem: element to look up in this set
+        :return: element in this set that matches the given one, or
+                 ``None`` if none exists
         """
         return self._std_form_map.get(self._index_func(elem))
 
     def add(self, elem: _T) -> None:
         """Add the given element to this set.
 
-        `self` is this set.
-        `elem` is the element to add.
         If the element already exists, it'll be overwritten.
 
+        :param elem: element to add
         """
         self._std_form_map[self._index_func(elem)] = elem
 
@@ -111,17 +104,16 @@ class _IndexedSetBase(abc.ABC, Generic[_T]):
 
 
 class IndexedSet(_IndexedSetBase[_T]):
-    """Indexed set"""
+    """Indexed set."""
 
 
 def get_from_set(elem_set: IndexedSet[_T], elem: _T) -> _T:
     """Get an element from the given set, after adding it if needed.
 
-    `elem_set` is the set.
-    `elem` is the element.
-    The function returns the element in this set if one exists, otherwise adds
-    it and returns the newly added element.
-
+    :param elem_set: set
+    :param elem: element
+    :return: element in this set if one exists, otherwise the newly
+             added element
     """
     std_elem = elem_set.get(elem)
 
@@ -133,23 +125,17 @@ def get_from_set(elem_set: IndexedSet[_T], elem: _T) -> _T:
 
 
 class SelfIndexSet(_IndexedSetBase[_T]):
-    """Self-indexed set"""
+    """Self-indexed set."""
 
     def __init__(self) -> None:
-        """Create a set with an identity conversion function.
-
-        `self` is this set.
-
-        """
+        """Create a set with an identity conversion function."""
         super().__init__(pydash.identity)
 
     @classmethod
     def create(cls, elems: Iterable[_T]) -> typing.Self:
         """Create a self-indexed set from elements.
 
-        `cls` is the self-indexed set class.
-        `elems` are the elements to initially insert into the set.
-
+        :param elems: elements to initially insert into the set
         """
         res = cls()
 
@@ -164,8 +150,7 @@ def _val_lst_dict(
 ) -> defaultdict[Any, list[Any]]:
     """Convert the given value iterable dictionary to a value list one.
 
-    `val_iter_dict` is the dictionary containing value iterables.
-
+    :param val_iter_dict: dictionary containing value iterables
     """
     val_lst_dict = starmap(
         lambda key, val_lst: (key, list(val_lst)), val_iter_dict.items()
@@ -175,14 +160,12 @@ def _val_lst_dict(
 
 @frozen(eq=False, repr=False)
 class BagValDict(Generic[_KT, _VT]):
-    """Dictionary with(unsorted) lists as values"""
+    """Dictionary with(unsorted) lists as values."""
 
     def __eq__(self, other: Any) -> Any:
         """Test if the two dictionaries are identical.
 
-        `self` is this dictionary.
-        `other` is the other dictionary.
-
+        :param other: other dictionary
         """
         assert type(other) is type(self)
         other_items = tuple(other.items())
@@ -196,64 +179,43 @@ class BagValDict(Generic[_KT, _VT]):
         )
 
     def __getitem__(self, key: _KT) -> list[_VT]:
-        """Retrieve the list of the given key.
-
-        `self` is this dictionary.
-        `key` is the key to retrieve whose list.
-
+        """
+        :param key: key to retrieve whose list
+        :return: list of the given key
         """
         # Pylance isn't smart enough to figure out that self._dict[key]
         # has the same type as list[_VT].
         return typing.cast(list[_VT], self._dict[key])
 
     def __hash__(self) -> int:
-        """Return the hash of this dictionary.
-
-        `self` is this dictionary.
-
+        """
+        :return: hash of this dictionary
         """
         return hash(self.items())
 
     def __len__(self) -> int:
-        """Count the number of elements in this dictionary.
-
-        `self` is this dictionary.
-
-        """
+        """Count the number of elements in this dictionary."""
         return more_itertools.ilen(self.items())
 
     def __repr__(self) -> str:
-        """Return the official string of this dictionary.
-
-        `self` is this dictionary.
-
+        """
+        :return: official string of this dictionary
         """
         return format_obj(type(self).__name__, [self._format_dict()])
 
     def items(self) -> "filter[tuple[_KT, list[_VT]]]":
         """Filter out items with empty value lists.
 
-        `self` is this dictionary.
-        The method returns an iterator over dictionary items with
-        non-empty lists.
-
+        :return: an iterator over dictionary items with non-empty lists
         """
         return filter(itemgetter(1), self._dict.items())
 
     def _format_dict(self) -> str:
-        """Format this dictionary.
-
-        `self` is this dictionary.
-
-        """
+        """Format this dictionary."""
         return f"{{{self._format_elems()}}}"
 
     def _format_elems(self) -> str:
-        """Format the elements of this dictionary.
-
-        `self` is this dictionary.
-
-        """
+        """Format the elements of this dictionary."""
         elems: Iterable[tuple[_KT, list[_VT]]] = starmap(
             lambda key, val_lst: (key, sorted(val_lst)), self.items()
         )

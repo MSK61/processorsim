@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -63,15 +63,14 @@ UNIT_WIDTH_KEY: Final = "width"
 def sorted_models(models: abc.Iterable[Any]) -> tuple[Any, ...]:
     """Create a sorted list of the given models.
 
-    `models` are the models to sort.
-
+    :param models: models to sort
     """
     return sorted_tuple(models, key=~(basics.Self.name))
 
 
 @frozen
 class LockInfo:
-    """Parameter locking information in units"""
+    """Parameter locking information in units."""
 
     rd_lock: object
 
@@ -80,13 +79,11 @@ class LockInfo:
 
 @frozen
 class UnitModel:
-    """Functional unit model"""
+    """Functional unit model."""
 
     def __hash__(self) -> int:
-        """Return the hash of this unit model.
-
-        `self` is this unit model.
-
+        """
+        :return: hash of this unit model
         """
         roles = self.roles.items()
         return hash((self.name, self.width, frozenset(roles), self.lock_info))
@@ -94,9 +91,7 @@ class UnitModel:
     def needs_mem(self, cap: str) -> object:
         """Test if the given capability will require memory access.
 
-        `self` is this unit model.
-        `cap` is the capabilitiy to check.
-
+        :param cap: capabilitiy to check
         """
         return self.roles[cap]
 
@@ -111,14 +106,12 @@ class UnitModel:
 
 @frozen(eq=False)
 class FuncUnit:
-    """Processing functional unit"""
+    """Processing functional unit."""
 
     def __eq__(self, other: Any) -> Any:
         """Test if the two functional units are identical.
 
-        `self` is this functional unit.
-        `other` is the other functional unit.
-
+        :param other: other functional unit
         """
         pair_attrs = (
             (
@@ -138,10 +131,8 @@ class FuncUnit:
         )
 
     def __hash__(self) -> int:
-        """Return the hash of this functional unit.
-
-        `self` is this functional unit.
-
+        """
+        :return: hash of this functional unit
         """
         return hash((self.model, self.predecessors))
 

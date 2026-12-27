@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -62,17 +62,15 @@ _T = typing.TypeVar("_T")
 
 @errors.EXCEPTION
 class CodeError(errors.SimErrorBase):
-    """Syntax error"""
+    """Syntax error."""
 
     def __init__(self, msg_tmpl: str, line: object, instr: object) -> None:
         """Create a syntax error.
 
-        `self` is this syntax error.
-        `msg_tmpl` is the error message format taking the line number as
-                   a keyword argument.
-        `line` is the number of the line containing the error.
-        `instr` is the instruction causing the error.
-
+        :param msg_tmpl: error message format taking the line number as
+                         a keyword argument
+        :param line: number of the line containing the error
+        :param instr: instruction causing the error
         """
         self._init_simple(
             msg_tmpl,
@@ -98,13 +96,13 @@ def compile_program(
 ) -> list[HwInstruction]:
     """Compile the program using the given instruction set.
 
-    `prog` is the program to compile.
-    `isa` is the instruction set containing upper-case instructions.
     The function validates and translates the given program into a
     sequence that can be directly fed into a processor understanding the
-    given instruction set and returns that sequence. The function raises an
-    UndefElemError if an unsupported instruction is encountered.
+    given instruction set and returns that sequence.
 
+    :param prog: program to compile
+    :param isa: instruction set containing upper-case instructions
+    :raises UndefElemError: if an unsupported instruction is encountered
     """
     return [
         HwInstruction(
@@ -119,9 +117,8 @@ def compile_program(
 def read_program(prog_file: Iterable[str]) -> list[ProgInstruction]:
     """Read the program stored in the given file.
 
-    `prog_file` is the file containing the assembly program.
-    The function returns the program instructions.
-
+    :param prog_file: file containing the assembly program
+    :return: program instructions
     """
     prog = enumerate(map(str.strip, prog_file), 1)
     reg_registry = IndexedSet[_OperandInfo](~(basics.Self.name))
@@ -134,7 +131,7 @@ def read_program(prog_file: Iterable[str]) -> list[ProgInstruction]:
 
 @frozen
 class _LineInfo:
-    """Source line information"""
+    """Source line information."""
 
     instruction: str
 
@@ -143,7 +140,7 @@ class _LineInfo:
 
 @frozen
 class _OperandInfo:
-    """Instruction operand information"""
+    """Instruction operand information."""
 
     name: ICaseString
 
@@ -155,12 +152,11 @@ def _create_instr(
 ) -> ProgInstruction:
     """Convert the source line to a program instruction.
 
-    `line_num` is the line number in the original input.
-    `line_txt` is the line text.
-    `reg_registry` is the register name registry.
-    The function returns the created program instruction. It raises a
-    CodeError if the instruction is malformed.
-
+    :param line_num: line number in the original input
+    :param line_txt: line text
+    :param reg_registry: register name registry
+    :return: created program instruction
+    :raises CodeError: if the instruction is malformed
     """
     src_line_info = _get_line_parts(line_num, line_txt)
     dst, *sources = _get_operands(src_line_info, line_num, reg_registry)
@@ -170,11 +166,9 @@ def _create_instr(
 def _get_cap(isa: Mapping[str, _T], instr: ProgInstruction) -> _T:
     """Get the ISA capability of the given instruction.
 
-    `isa` is the instruction set containing upper-case instructions.
-    `instr` is the program instruction to get whose capability.
-    The function raises an UndefElemError if an unsupported instruction
-    is encountered.
-
+    :param isa: instruction set containing upper-case instructions
+    :param instr: program instruction to get whose capability
+    :raises UndefElemError: if an unsupported instruction is encountered
     """
     try:
         return isa[instr.name.upper()]
@@ -189,11 +183,11 @@ def _get_cap(isa: Mapping[str, _T], instr: ProgInstruction) -> _T:
 def _get_line_parts(line_num: object, line_txt: str) -> _LineInfo:
     """Extract the source line components.
 
-    `line_num` is the line number in the original input.
-    `line_txt` is the line text.
-    The function returns the structured line information. It raises a
-    CodeError if there's a problem extracting components from the line.
-
+    :param line_num: line number in the original input
+    :param line_txt: line text
+    :return: structured line information
+    :raises CodeError: if there's a problem extracting components from
+                       the line
     """
     sep_pat = "\\s+"
     line_parts = split(sep_pat, line_txt, maxsplit=1)
@@ -217,13 +211,11 @@ def _get_operands(
 ) -> list[str]:
     """Extract operands from the given line.
 
-    `src_line_info` is the source line information.
-    `line_num` is the line number in the original input.
-    `reg_registry` is the register name registry.
-    The function returns the relevant instruction operands as extracted
-    from the line. It raises a CodeError if any of the operands is
-    invalid.
-
+    :param src_line_info: source line information
+    :param line_num: line number in the original input
+    :param reg_registry: register name registry
+    :return: relevant instruction operands as extracted from the line
+    :raises CodeError: if any of the operands is invalid
     """
     sep_pat = r"\s*,\s*"
     operands = enumerate(split(sep_pat, src_line_info.operands), 1)
@@ -248,14 +240,13 @@ def _get_reg_name(
 ) -> str:
     """Extract the registry name.
 
-    `op_idx` is the one-based operand index.
-    `op_name` is the operand name.
-    `line_num` is the line number of the enclosing instruction.
-    `instr` is the enclosing instruction.
-    `reg_registry` is the register name registry.
-    The function returns the register name. It raises a CodeError if the
-    operand is invalid.
-
+    :param op_idx: one-based operand index
+    :param op_name: operand name
+    :param line_num: line number of the enclosing instruction
+    :param instr: enclosing instruction
+    :param reg_registry: register name registry
+    :return: register name
+    :raises CodeError: if the operand is invalid
     """
     if not op_name:
         raise CodeError(

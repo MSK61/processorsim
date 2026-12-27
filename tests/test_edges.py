@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.132.1, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -53,14 +53,12 @@ import processor_utils
 
 
 class TestDupEdge:
-    """Test case for loading duplicate edges"""
+    """Test case for loading duplicate edges."""
 
     def test_two_edges_different_by_case_are_detected(self, caplog):
         """Test loading two edges in different cases.
 
-        `self` is this test case.
-        `caplog` is the log capture fixture.
-
+        :param caplog: log capture fixture
         """
         caplog.set_level(WARNING)
         chk_two_units(
@@ -85,9 +83,7 @@ class TestDupEdge:
     def test_two_identical_edges_are_detected(self, caplog):
         """Test loading two identical edges with the same units.
 
-        `self` is this test case.
-        `caplog` is the log capture fixture.
-
+        :param caplog: log capture fixture
         """
         caplog.set_level(WARNING)
         chk_two_units("edges", "twoEdgesWithSameUnitNamesAndCase.yaml")
@@ -95,14 +91,10 @@ class TestDupEdge:
 
 
 class TestEdges:
-    """Test case for loading edges"""
+    """Test case for loading edges."""
 
     def test_unknown_unit_raises_UndefElemError(self):
-        """Test loading an edge involving an unknown unit.
-
-        `self` is this test case.
-
-        """
+        """Test loading an edge involving an unknown unit."""
         with raises(errors.UndefElemError) as ex_chk:
             read_proc_file("edges", "edgeWithUnknownUnit.yaml")
         chk_error([ValInStrCheck(ex_chk.value.element, "input")], ex_chk.value)
@@ -119,10 +111,8 @@ class TestEdges:
     ):
         """Test loading an edge with wrong number of units.
 
-        `self` is this test case.
-        `in_file` is the processor description file.
-        `bad_edge` is the bad edge.
-
+        :param in_file: processor description file
+        :param bad_edge: bad edge
         """
         with raises(processor_utils.exception.BadEdgeError) as ex_chk:
             read_proc_file("edges", in_file)

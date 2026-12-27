@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -61,11 +61,11 @@ TEST_DATA_DIR = join(test_env.TEST_DIR, "data")
 def chk_error(verify_points, error):
     """Check the specifications of an error.
 
-    `verify_points` are the verification points to assess.
-    `error` is the error to assess whose message.
     The function checks the given verification points and that they're
     contained in the error message.
 
+    :param verify_points: verification points to assess
+    :param error: error to assess whose message
     """
     error = str(error)
     idx = -1
@@ -77,9 +77,8 @@ def chk_error(verify_points, error):
 def chk_one_unit(proc_dir, proc_file):
     """Verify a single unit processor.
 
-    `proc_dir` is the directory containing the processor description file.
-    `proc_file` is the processor description file.
-
+    :param proc_dir: directory containing the processor description file
+    :param proc_file: processor description file
     """
     assert read_proc_file(proc_dir, proc_file) == ProcessorDesc(
         [],
@@ -92,12 +91,11 @@ def chk_one_unit(proc_dir, proc_file):
 def chk_two_units(proc_dir, proc_file):
     """Verify a two-unit processor.
 
-    `proc_dir` is the directory containing the processor description
-               file.
-    `proc_file` is the processor description file.
     The function asserts the order and descriptions of units and links
     among them.
 
+    :param proc_dir: directory containing the processor description file
+    :param proc_file: processor description file
     """
     proc_desc = read_proc_file(proc_dir, proc_file)
     wr_lock = LockInfo(False, True)
@@ -117,10 +115,10 @@ def chk_two_units(proc_dir, proc_file):
 def chk_warn(tokens, warn_msg):
     """Verify tokens in a warning message.
 
-    `tokens` are the tokens to assess.
-    `warn_msg` is the warning message.
     The method asserts that all tokens exist in the warning message.
 
+    :param tokens: tokens to assess
+    :param warn_msg: warning message
     """
     for token in tokens:
         assert token in warn_msg
@@ -129,11 +127,11 @@ def chk_warn(tokens, warn_msg):
 def chk_warnings(tokens, warn_calls):
     """Verify tokens in the first warning message.
 
-    `tokens` are the tokens to assess.
-    `warn_calls` are the warning function mock calls.
     The method asserts that all tokens exist in the first constructed
     warning message.
 
+    :param tokens: tokens to assess
+    :param warn_calls: warning function mock calls
     """
     assert warn_calls
     chk_warn(tokens, more_itertools.first(warn_calls).getMessage())
@@ -142,9 +140,8 @@ def chk_warnings(tokens, warn_calls):
 def compile_prog(prog_file, isa):
     """Compile a file using the given instruction set.
 
-    `prog_file` is the program file.
-    `isa` is the instruction set.
-
+    :param prog_file: program file
+    :param isa: instruction set
     """
     return program_utils.compile_program(read_prog_file(prog_file), isa)
 
@@ -152,8 +149,7 @@ def compile_prog(prog_file, isa):
 def get_lists(elems):
     """Generate a list for each element.
 
-    `elems` are the elements to generate lists for.
-
+    :param elems: elements to generate lists for
     """
     return ([cur_elem] for cur_elem in elems)
 
@@ -161,8 +157,7 @@ def get_lists(elems):
 def get_util_info(util_records):
     """Create a utilization table.
 
-    `util_records` are the records to create the utilization table from.
-
+    :param util_records: records to create the utilization table from
     """
     return [
         container_utils.BagValDict(
@@ -178,8 +173,7 @@ def get_util_info(util_records):
 def get_util_tbl(util_records):
     """Create a utilization table.
 
-    `util_records` are the records to create the utilization table from.
-
+    :param util_records: records to create the utilization table from
     """
     return get_util_info(
         starmap(_get_util_rec, inst_util) for inst_util in util_records
@@ -189,10 +183,9 @@ def get_util_tbl(util_records):
 def read_isa_file(file_name, capabilities):
     """Read an instruction set file.
 
-    `file_name` is the instruction set file name.
-    `capabilities` are supported capabilities.
-    The function returns the instruction set mapping.
-
+    :param file_name: instruction set file name
+    :param capabilities: supported capabilities
+    :return: instruction set mapping
     """
     test_dir = "ISA"
     return processor_utils.load_isa(
@@ -203,11 +196,9 @@ def read_isa_file(file_name, capabilities):
 def read_proc_file(proc_dir, file_name):
     """Read a processor description file.
 
-    `proc_dir` is the directory containing the processor description
-               file.
-    `file_name` is the processor description file name.
-    The function returns the processor description.
-
+    :param proc_dir: directory containing the processor description file
+    :param file_name: processor description file name
+    :return: processor description
     """
     return processor_utils.load_proc_desc(_load_yaml(proc_dir, file_name))
 
@@ -215,9 +206,8 @@ def read_proc_file(proc_dir, file_name):
 def read_prog_file(file_name):
     """Read a program file.
 
-    `file_name` is the program file name.
-    The function returns the loaded program.
-
+    :param file_name: program file name
+    :return: loaded program
     """
     with open(
         join(TEST_DATA_DIR, "programs", file_name), encoding="utf-8"
@@ -227,16 +217,15 @@ def read_prog_file(file_name):
 
 @attr.frozen
 class ValInStrCheck:
-    """Verification point for checking a string contains a value"""
+    """Verification point for checking a string contains a value."""
 
     def __init__(self, real_val, exp_val):
         """Create a verification point.
 
-        `self` is this verification point.
-        `real_val` is the actual value.
-        `exp_val` is the expected value.
         The constructor asserts that the real and expected values match.
 
+        :param real_val: actual value
+        :param exp_val: expected value
         """
         assert real_val == exp_val
         type_checking.attrs_init(self, exp_val)
@@ -244,12 +233,10 @@ class ValInStrCheck:
     def check(self, msg, start_index):
         """Check that the message contains the associated value.
 
-        `self` is this verification point.
-        `msg` is the message to be checked.
-        `start_index` is the index to start searching after.
-        The method returns the index of the associated value in the
-        given message after the specified index.
-
+        :param msg: message to be checked
+        :param start_index: index to start searching after
+        :return: index of the associated value in the given message
+                 after the specified index
         """
         start_index = msg.find(str(self._value), start_index + 1)
         assert start_index >= 0
@@ -261,10 +248,9 @@ class ValInStrCheck:
 def _load_yaml(test_dir, file_name):
     """Read a test YAML file.
 
-    `test_dir` is the directory containing the YAML file.
-    `file_name` is the YAML file name.
-    The function returns the loaded YAML object.
-
+    :param test_dir: directory containing the YAML file
+    :param file_name: YAML file name
+    :return: loaded YAML object
     """
     with open(
         join(TEST_DATA_DIR, test_dir, file_name), encoding="utf-8"
@@ -275,10 +261,9 @@ def _load_yaml(test_dir, file_name):
 def _get_util_rec(unit, instr_indices):
     """Create a utilization record.
 
-    `unit` is the record unit.
-    `instr_indices` are the indices of the record instructions.
-    The returned record encodes the given instruction indices as
-    instruction state parameters.
-
+    :param unit: record unit
+    :param instr_indices: indices of the record instructions
+    :return: a record that encodes the given instruction indices as
+             instruction state parameters.
     """
     return unit, get_lists(instr_indices)

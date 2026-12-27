@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.133.0, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -67,22 +67,20 @@ _T = typing.TypeVar("_T")
 
 @frozen
 class ElementValue:
-    """Error element value
+    """Error element value.
 
     An element value can have two forms: the form stored in memory and
     the one displayed in error messages.
-
     """
 
     @classmethod
     def create_simple(cls, val: object) -> typing.Self:
         """Create an element value.
 
-        `cls` is the element value class.
-        `val` is the desired value.
         The method creates an element value that's displayed and stored
         the same way.
 
+        :param val: desired value
         """
         return cls(*(itertools.repeat(val, 2)))
 
@@ -93,7 +91,7 @@ class ElementValue:
 
 @frozen
 class ErrorElement(typing.Generic[_T]):
-    """Error element"""
+    """Error element."""
 
     key: str
 
@@ -101,7 +99,7 @@ class ErrorElement(typing.Generic[_T]):
 
 
 class SimErrorBase(abc.ABC, RuntimeError):
-    """Simulation exception base class"""
+    """Simulation exception base class."""
 
     def _init(
         self,
@@ -110,11 +108,9 @@ class SimErrorBase(abc.ABC, RuntimeError):
     ) -> None:
         """Create a simulation error.
 
-        `self` is this simulation error.
-        `msg_tmpl` is the error message format taking the error elements
-                   as keyword arguments.
-        `elems` are the error elements.
-
+        :param msg_tmpl: error message format taking the error elements
+                         as keyword arguments
+        :param elems: error elements
         """
         super().__init__(
             string.Template(msg_tmpl).substitute(
@@ -131,13 +127,12 @@ class SimErrorBase(abc.ABC, RuntimeError):
     ) -> None:
         """Initialize a simulation error with simple elements.
 
-        `self` is this simulation error.
-        `msg_tmpl` is the error message format taking the error elements
-                   as keyword arguments.
-        `elems` are the error elements.
         Simple elements are those which are stored and displayed the
         same way.
 
+        :param msg_tmpl: error message format taking the error elements
+                         as keyword arguments
+        :param elems: error elements
         """
         self._init(
             msg_tmpl,
@@ -150,16 +145,14 @@ class SimErrorBase(abc.ABC, RuntimeError):
 
 @EXCEPTION
 class UndefElemError(SimErrorBase):
-    """Unknown set element error"""
+    """Unknown set element error."""
 
     def __init__(self, msg_tmpl: str, elem: object) -> None:
         """Create an unknown element error.
 
-        `self` is this unknown element error.
-        `msg_tmpl` is the error message format taking the unknown
-                   element as a keyword argument.
-        `elem` is the unknown element.
-
+        :param msg_tmpl: error message format taking the unknown element
+                         as a keyword argument
+        :param elem: unknown element
         """
         self._init_simple(msg_tmpl, [ErrorElement(self.ELEM_KEY, elem)])
 

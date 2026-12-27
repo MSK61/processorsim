@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -55,7 +55,7 @@ from str_utils import ICaseString
 
 
 class TestCaps:
-    """Test case for loading capabilities"""
+    """Test case for loading capabilities."""
 
     @mark.parametrize(
         "in_file",
@@ -70,9 +70,7 @@ class TestCaps:
     ):
         """Test a processor with no capable ports.
 
-        `self` is this test case.
-        `in_file` is the processor description file.
-
+        :param in_file: processor description file
         """
         with raises(exception.EmptyProcError) as ex_chk:
             read_proc_file("capabilities", in_file)
@@ -90,10 +88,8 @@ class TestCaps:
     ):
         """Test loading a unit with a non-positive width.
 
-        `self` is this test case.
-        `in_file` is the processor description file.
-        `bad_width` is the non-positive width.
-
+        :param in_file: processor description file
+        :param bad_width: non-positive width
         """
         with raises(exception.BadWidthError) as ex_chk:
             read_proc_file("capabilities", in_file)
@@ -108,16 +104,14 @@ class TestCaps:
 
 
 class TestDupCap:
-    """Test case for loading duplicate capabilities"""
+    """Test case for loading duplicate capabilities."""
 
     def test_same_capability_with_different_cases_in_two_units_is_detected(
         self, caplog
     ):
         """Test loading a capability with different cases in two units.
 
-        `self` is this test case.
-        `caplog` is the log capture fixture.
-
+        :param caplog: log capture fixture
         """
         caplog.set_level(WARNING)
         in_file = "twoCapabilitiesWithSameNameAndDifferentCaseInTwoUnits.yaml"
@@ -151,11 +145,9 @@ class TestDupCap:
     ):
         """Test loading two capabilities with the same name in one unit.
 
-        `self` is this test case.
-        `caplog` is the log capture fixture.
-        `in_file` is the processor description file.
-        `capabilities` are the identical capabilities.
-
+        :param caplog: log capture fixture
+        :param in_file: processor description file
+        :param capabilities: identical capabilities
         """
         caplog.set_level(WARNING)
         test_utils.chk_one_unit("capabilities", in_file)

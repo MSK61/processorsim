@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -50,20 +50,16 @@ from processor_utils.units import FuncUnit, LockInfo, UnitModel
 
 
 class TestCoverage:
-    """Test case for fulfilling complete code coverage"""
+    """Test case for fulfilling complete code coverage."""
 
     def test_FuncUnit_hash(self):
-        """Test FuncUnit hashing.
-
-        `self` is this test case.
-
-        """
+        """Test FuncUnit hashing."""
         lock_info = LockInfo(False, False)
         hash(FuncUnit(UnitModel("", 1, {"": False}, lock_info), []))
 
 
 class TestDupName:
-    """Test case for loading units with duplicate names"""
+    """Test case for loading units with duplicate names."""
 
     @pytest.mark.parametrize(
         "in_file, dup_unit",
@@ -77,10 +73,8 @@ class TestDupName:
     ):
         """Test loading two units with the same name.
 
-        `self` is this test case.
-        `in_file` is the processor description file.
-        `dup_unit` is the duplicate unit.
-
+        :param in_file: processor description file
+        :param dup_unit: duplicate unit
         """
         with pytest.raises(processor_utils.exception.DupElemError) as ex_chk:
             test_utils.read_proc_file("units", in_file)
@@ -95,14 +89,10 @@ class TestDupName:
 
 
 class TestExpAttr:
-    """Test case for loading units with explicit attributes"""
+    """Test case for loading units with explicit attributes."""
 
     def test_processor_with_explicit_attributes(self):
-        """Test loading a processor with explicitly defined attributes.
-
-        `self` is this test case.
-
-        """
+        """Test loading a processor."""
         assert processor_utils.load_proc_desc(
             {
                 "units": [
@@ -135,14 +125,10 @@ class TestExpAttr:
 
 
 class TestPostOrder:
-    """Test case for putting units in post-order"""
+    """Test case for putting units in post-order."""
 
     def test_processor_puts_units_in_post_order(self):
-        """Test putting units in post-order.
-
-        `self` is this test case.
-
-        """
+        """Test putting units in post-order."""
         in_unit, mid1_unit, mid2_unit, mid3_unit, out_unit = (
             UnitModel(name, 1, {"ALU": False}, LockInfo(rd_lock, wr_lock))
             for name, rd_lock, wr_lock in [

@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.132.1, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -45,9 +45,8 @@ import collections.abc
 def mem_unavail(mem_busy: object, mem_req: object) -> object:
     """Check if the memory is unavailable for the given access.
 
-    `mem_busy` is the memory busy flag.
-    `mem_req` is the unit memory access request.
-
+    :param mem_busy: memory busy flag
+    :param mem_req: unit memory access request
     """
     return mem_busy and mem_req
 
@@ -55,8 +54,7 @@ def mem_unavail(mem_busy: object, mem_req: object) -> object:
 def unit_full(width: object, unit_util: collections.abc.Sized) -> bool:
     """Check if the unit is full.
 
-    `width` is the unit width.
-    `unit_util` is the unit utilization information.
-
+    :param width: unit width
+    :param unit_util: unit utilization information
     """
     return len(unit_util) == width

@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.133.0, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -57,7 +57,7 @@ from program_utils import CodeError, read_program
 
 
 class TestDupOperand:
-    """Test case for loading instructions with duplicate operands"""
+    """Test case for loading instructions with duplicate operands."""
 
     @mark.parametrize("dup_reg", ["R2", "R3"])
     def test_same_operand_with_different_case_in_same_instruction_is_detected(
@@ -65,10 +65,8 @@ class TestDupOperand:
     ):
         """Test loading operands in different cases(same instruction).
 
-        `self` is this test case.
-        `caplog` is the log capture fixture.
-        `dup_reg` is the duplicate register.
-
+        :param caplog: log capture fixture
+        :param dup_reg: duplicate register
         """
         lower_reg = dup_reg.lower()
         upper_reg = dup_reg.upper()
@@ -86,13 +84,11 @@ class TestDupOperand:
     ):
         """Test loading operands in different cases(two instructions).
 
-        `self` is this test case.
-        `caplog` is the log capture fixture.
-        `preamble` is the number of lines preceding the instructions
-                   containing registers.
-        `instr1_line` is the line number of the first instruction.
-        `instr2_line` is the line number of the second instruction.
-
+        :param caplog: log capture fixture
+        :param preamble: number of lines preceding the instructions
+                         containing registers
+        :param instr1_line: line number of the first instruction
+        :param instr2_line: line number of the second instruction
         """
         caplog.set_level(WARNING)
         assert read_program(
@@ -113,7 +109,7 @@ class TestDupOperand:
 
 
 class TestProgLoad:
-    """Test case for loading programs"""
+    """Test case for loading programs."""
 
     @mark.parametrize(
         "prog_file, inputs",
@@ -125,10 +121,8 @@ class TestProgLoad:
     def test_program(self, prog_file, inputs):
         """Test loading a program.
 
-        `self` is this test case.
-        `prog_file` is the program file.
-        `inputs` are the instruction inputs.
-
+        :param prog_file: program file
+        :param inputs: instruction inputs
         """
         assert test_utils.compile_prog(prog_file, {"ADD": "ALU"}) == [
             program_defs.HwInstruction(inputs, "R14", "ALU")
@@ -147,12 +141,10 @@ class TestProgLoad:
     ):
         """Test loading a program with an unknown instruction.
 
-        `self` is this test case.
-        `prog_file` is the program file.
-        `instr` is the unsupported instruction.
-        `line_num` is the one-based number of the line containing the
-                   unknown instruction missing operands.
-
+        :param prog_file: program file
+        :param instr: unsupported instruction
+        :param line_num: one-based number of the line containing the
+                         unknown instruction missing operands
         """
         with raises(errors.UndefElemError) as ex_chk:
             program_utils.compile_program(
@@ -167,7 +159,7 @@ class TestProgLoad:
 
 
 class TestSynErrors:
-    """Test case for syntax errors"""
+    """Test case for syntax errors."""
 
     @mark.parametrize(
         "prog_file, line_num, instr, operand",
@@ -181,13 +173,11 @@ class TestSynErrors:
     ):
         """Test loading an instruction with an empty operand.
 
-        `self` is this test case.
-        `prog_file` is the program file.
-        `line_num` is the one-based number of the line containing the
-                   instruction with the empty operand.
-        `instr` is the instruction with an empty operand.
-        `operand` is the one-based index of the empty operand.
-
+        :param prog_file: program file
+        :param line_num: one-based number of the line containing the
+                         instruction with the empty operand
+        :param instr: instruction with an empty operand
+        :param operand: one-based index of the empty operand
         """
         with raises(CodeError) as ex_chk:
             read_prog_file(prog_file)
@@ -206,12 +196,10 @@ class TestSynErrors:
     ):
         """Test loading an instruction with no operands.
 
-        `self` is this test case.
-        `prog_file` is the program file.
-        `line_num` is the one-based number of the line containing the
-                   instruction missing operands.
-        `instr` is the instruction missing operands.
-
+        :param prog_file: program file
+        :param line_num: one-based number of the line containing the
+                         instruction missing operands
+        :param instr: instruction missing operands
         """
         with raises(CodeError) as ex_chk:
             read_prog_file(prog_file)
@@ -221,11 +209,10 @@ class TestSynErrors:
     def _chk_syn_err(syn_err, line_num, instr):
         """Check the properties of a syntax error.
 
-        `syn_err` is the syntax error.
-        `line_num` is the one-based number of the line containing the
-                   syntax error.
-        `instr` is the instruction with the syntax error.
-
+        :param syn_err: syntax error
+        :param line_num: one-based number of the line containing the
+                         syntax error
+        :param instr: instruction with the syntax error
         """
         chk_points = (
             test_utils.ValInStrCheck(val_getter(syn_err), exp_val)
@@ -238,15 +225,13 @@ class TestSynErrors:
 
 
 class TestValidSyntax:
-    """Test case for valid syntax"""
+    """Test case for valid syntax."""
 
     @mark.parametrize("prog_file", ["empty.asm", "emptyLineOnly.asm"])
     def test_empty_program(self, prog_file):
         """Test loading an empty program.
 
-        `self` is this test case.
-        `prog_file` is the program file.
-
+        :param prog_file: program file
         """
         self._test_program(prog_file, [])
 
@@ -267,10 +252,8 @@ class TestValidSyntax:
     def test_well_formed_instruction(self, caplog, prog_file):
         """Test loading a single-instruction program.
 
-        `self` is this test case.
-        `caplog` is the log capture fixture.
-        `prog_file` is the program file.
-
+        :param caplog: log capture fixture
+        :param prog_file: program file
         """
         caplog.set_level(WARNING)
         self._test_program(
@@ -282,9 +265,8 @@ class TestValidSyntax:
     def _test_program(prog_file, loaded_prog):
         """Test loading a program.
 
-        `prog_file` is the program file.
-        `loaded_prog` is the loaded program.
-
+        :param prog_file: program file
+        :param loaded_prog: loaded program
         """
         assert read_prog_file(prog_file) == loaded_prog
 

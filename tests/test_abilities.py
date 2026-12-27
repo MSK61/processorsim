@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.132.1, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -48,7 +48,7 @@ import str_utils
 
 
 class TestAbilities:
-    """Test case for extracting processor capabilities"""
+    """Test case for extracting processor capabilities."""
 
     @pytest.mark.parametrize(
         "in_file, capabilities",
@@ -62,10 +62,8 @@ class TestAbilities:
     def test_abilities(self, in_file, capabilities):
         """Test extracting abilities from a processor.
 
-        `self` is this test case.
-        `in_file` is the processor description file.
-        `capabilities` are the processor capabilities.
-
+        :param in_file: processor description file
+        :param capabilities: processor capabilities
         """
         assert processor_utils.get_abilities(
             test_utils.read_proc_file("processors", in_file)

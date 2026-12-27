@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -89,18 +89,17 @@ def load_isa(
 ) -> dict[str, str]:
     """Transform the given raw description into an instruction set.
 
-    `raw_isa` is the raw description to extract an instruction set from.
-    `capabilities` are the supported unique capabilities.
-    The function returns a mapping between upper-case supported
-    instructions and their capabilities.
-
+    :param raw_isa: raw description to extract an instruction set from
+    :param capabilities: supported unique capabilities
+    :return: a mapping between upper-case supported instructions and
+             their capabilities
     """
     return _create_isa(raw_isa, SelfIndexSet[ICaseString].create(capabilities))
 
 
 @frozen
 class _CapabilityInfo:
-    """Unit capability information"""
+    """Unit capability information."""
 
     name: ICaseString
 
@@ -115,14 +114,12 @@ def _add_edge(
 ) -> None:
     """Add an edge to a processor.
 
-    `processor` is the processor to add the edge to.
-    `edge` is the edge to add.
-    `unit_registry` is the store of defined units.
-    `edge_registry` is the store of previously added edges.
-    The function raises a BadEdgeError if the edge doesn't connect
-    exactly two units and an UndefElemError if an undefined unit is
-    encountered.
-
+    :param processor: processor to add the edge to
+    :param edge: edge to add
+    :param unit_registry: store of defined units
+    :param edge_registry: store of previously added edges
+    :raises BadEdgeError: if the edge doesn't connect exactly two units
+    :raises UndefElemError: if an undefined unit is encountered
     """
     good_edge_len = 2
 
@@ -150,12 +147,11 @@ def _add_instr(
 ) -> str:
     """Add an instruction to the instruction set.
 
-    `instr_registry` is the store of previously added instructions.
-    `cap_registry` is the store of supported capabilities.
-    `instr` is the instruction to add.
-    `cap` is the instruction capability.
-    The function returns the instruction capability.
-
+    :param instr_registry: store of previously added instructions
+    :param cap_registry: store of supported capabilities
+    :param instr: instruction to add
+    :param cap: instruction capability
+    :return: instruction capability
     """
     _chk_instr(instr, instr_registry)
     return _get_cap_name(cap, cap_registry)
@@ -170,14 +166,13 @@ def _add_new_role(
 ) -> None:
     """Add a new role to the given list and registry.
 
-    `unit` is the unit to add the role to.
-    `role` is the role to add.
-    `roles_list` is the list of roles in a unit.
-    `unit_cap_reg` is the store of previously added capabilities in the
-                   unit whose roles list is given.
-    `global_cap_reg` is the store of added capabilities across all units
-                     so far.
-
+    :param unit: unit to add the role to
+    :param role: role to add
+    :param roles_list: list of roles in a unit
+    :param unit_cap_reg: store of previously added capabilities in the
+                         unit whose roles list is given
+    :param global_cap_reg: store of added capabilities across all units
+                           so far
     """
     cap = ICaseString(role[ROLE_NAME_KEY])
     std_cap = container_utils.get_from_set(
@@ -207,14 +202,13 @@ def _add_role(
 ) -> None:
     """Add a role to the given unit.
 
-    `unit` is the unit to add the role to.
-    `role` is the role to add.
-    `roles_list` is the list of roles in the given unit.
-    `unit_cap_reg` is the store of previously added capabilities in the
-                   given unit.
-    `global_cap_reg` is the store of added capabilities across all units
-                     so far.
-
+    :param unit: unit to add the role to
+    :param role: role to add
+    :param roles_list: list of roles in the given unit
+    :param unit_cap_reg: store of previously added capabilities in the
+                         given unit
+    :param global_cap_reg: store of added capabilities across all units
+                           so far
     """
     cap = ICaseString(role[ROLE_NAME_KEY])
     old_cap = unit_cap_reg.get(cap)
@@ -243,11 +237,10 @@ def _add_unit(
 ) -> None:
     """Add a functional unit to a processor.
 
-    `processor` is the processor to add the unit to.
-    `unit` is the functional unit to add.
-    `unit_registry` is the store of previously added units.
-    `cap_registry` is the store of previously added capabilities.
-
+    :param processor: processor to add the unit to
+    :param unit: functional unit to add
+    :param unit_registry: store of previously added units
+    :param cap_registry: store of previously added capabilities
     """
     unit_name = ICaseString(unit[UNIT_NAME_KEY])
     _chk_unit_name(unit_name, unit_registry)
@@ -269,12 +262,13 @@ def _add_unit(
 def _chk_instr(instr: str, instr_registry: SelfIndexSet[ICaseString]) -> None:
     """Check the given instruction.
 
-    `instr` is the instruction.
-    `instr_registry` is the store of previously added instructions.
-    The function raises a DupElemError if the same instruction was
-    previously added to the instruction store, otherwise it adds the new
-    instruction to the store.
+    The function adds the new instruction to the instruction store only
+    if it wasn't previously added.
 
+    :param instr: instruction
+    :param instr_registry: store of previously added instructions
+    :raises DupElemError: if the same instruction was previously added
+                          to the instruction store
     """
     new_instr = ICaseString(instr)
     old_instr = instr_registry.get(new_instr)
@@ -293,8 +287,7 @@ def _chk_instr(instr: str, instr_registry: SelfIndexSet[ICaseString]) -> None:
 def _add_rev_edges(graph: Graph) -> None:
     """Add reverse edges to the given graph.
 
-    `graph` is the graph to add edges to.
-
+    :param graph: graph to add edges to
     """
     edges = itertools.starmap(
         lambda name, unit: (
@@ -312,11 +305,10 @@ def _chk_unit_name(
 ) -> None:
     """Check the given unit name.
 
-    `name` is the unit name.
-    `name_registry` is the name store of previously added units.
-    The function raises a DupElemError if a unit with the same name was
-    previously added to the processor.
-
+    :param name: unit name
+    :param name_registry: name store of previously added units
+    :raises DupElemError: if a unit with the same name was previously
+                          added to the processor
     """
     old_name = name_registry.get(name)
 
@@ -332,9 +324,8 @@ def _chk_unit_name(
 def _chk_unit_width(unit: Mapping[object, int]) -> None:
     """Check the given unit width.
 
-    `unit` is the unit to load whose width.
-    The function raises a BadWidthError if the width isn't positive.
-
+    :param unit: unit to load whose width
+    :raises BadWidthError: if the width isn't positive
     """
     if unit[UNIT_WIDTH_KEY] <= 0:
         raise BadWidthError(
@@ -349,11 +340,10 @@ def _create_graph(
 ) -> DiGraph:
     """Create a data flow graph for a processor.
 
-    `hw_units` are the processor functional units.
-    `links` are the connections between the functional units.
-    The function returns a directed graph representing the reverse data
-    flow through the processor functional units.
-
+    :param hw_units: processor functional units
+    :param links: connections between the functional units
+    :return: a directed graph representing the reverse data flow through
+             the processor functional units
     """
     flow_graph = DiGraph()
     unit_registry = SelfIndexSet[ICaseString]()
@@ -376,11 +366,10 @@ def _create_isa(
 ) -> dict[str, str]:
     """Create an instruction set of the given ISA dictionary.
 
-    `isa_spec` is the ISA specification to normalize.
-    `cap_registry` is the store of supported capabilities.
-    The function returns the ISA dictionary with upper-case instructions
-    and standard capability names.
-
+    :param isa_spec: ISA specification to normalize
+    :param cap_registry: store of supported capabilities
+    :return: an ISA dictionary with upper-case instructions and standard
+             capability names
     """
     instr_registry = SelfIndexSet[ICaseString]()
     return {
@@ -392,13 +381,11 @@ def _create_isa(
 def _get_cap_name(
     capability: str, cap_registry: SelfIndexSet[ICaseString]
 ) -> str:
-    """Return a supported capability name.
-
-    `capability` is the name of the capability to validate.
-    `cap_registry` is the store of supported capabilities.
-    The function raises an UndefElemError if no capability with this
-    name is supported, otherwise returns the supported capability name.
-
+    """
+    :param capability: name of the capability to validate
+    :param cap_registry: store of supported capabilities
+    :return: supported capability name
+    :raises UndefElemError: if no capability with this name is supported
     """
     std_cap = cap_registry.get(ICaseString(capability))
 
@@ -423,11 +410,10 @@ def _get_preds(
 ) -> map[str] | list[str]:
     """Retrieve the predecessor units of the given unit.
 
-    `processor` is the processor containing the unit.
-    `unit` is the unit to retrieve whose predecessors.
-    `unit_map` is the mapping between names and units.
-    The function returns an iterator over predecessor units.
-
+    :param processor: processor containing the unit
+    :param unit: unit to retrieve whose predecessors
+    :param unit_map: mapping between names and units
+    :return: an iterator over predecessor units
     """
     return basics.map_ex(processor.predecessors(unit), unit_map, gen=True)
 
@@ -435,10 +421,8 @@ def _get_preds(
 def _get_proc_units(graph: DiGraph) -> Generator[FuncUnit]:
     """Create units for the given processor graph.
 
-    `graph` is the processor.
-    The function returns an iterator over the processor functional
-    units.
-
+    :param graph: processor
+    :return: an iterator over the processor functional units
     """
     unit_map = {
         unit: _get_unit_entry(unit, graph.nodes[unit]) for unit in graph
@@ -452,13 +436,11 @@ def _get_proc_units(graph: DiGraph) -> Generator[FuncUnit]:
 def _get_std_edge(
     edge: Sequence[str], unit_registry: SelfIndexSet[ICaseString]
 ) -> Generator[str]:
-    """Return a validated edge.
-
-    `edge` is the edge to validate.
-    `unit_registry` is the store of defined units.
-    The function raises an UndefElemError if an undefined unit is
-    encountered.
-
+    """
+    :param edge: edge to validate
+    :param unit_registry: store of defined units
+    :return: a validated edge
+    :raises UndefElemError: if an undefined unit is encountered
     """
     return (
         _get_unit_name(edge, unit_idx, unit_registry)
@@ -469,10 +451,9 @@ def _get_std_edge(
 def _get_unit_entry(name: str, attrs: Mapping[str, Any]) -> UnitModel:
     """Create a unit map entry from the given attributes.
 
-    `name` is the unit name.
-    `attrs` are the unit attribute dictionary.
-    The function returns the unit model.
-
+    :param name: unit name
+    :param attrs: unit attribute dictionary
+    :return: unit model
     """
     lock_attrs = basics.map_ex([UNIT_RLOCK_KEY, UNIT_WLOCK_KEY], attrs)
     return UnitModel(
@@ -489,8 +470,7 @@ def _get_unit_entry(name: str, attrs: Mapping[str, Any]) -> UnitModel:
 def _get_unit_graph(internal_units: Iterable[FuncUnit]) -> DiGraph:
     """Create a graph for internal units.
 
-    `internal_units` are the internal units.
-
+    :param internal_units: internal units
     """
     rev_graph = DiGraph()
     rev_graph.add_nodes_from(
@@ -505,14 +485,12 @@ def _get_unit_name(
     unit_idx: int,
     unit_registry: SelfIndexSet[ICaseString],
 ) -> str:
-    """Return a validated unit name.
-
-    `edge` is the edge containing the unit.
-    `unit_idx` is the index of the unit in the edge.
-    `unit_registry` is the store of defined units.
-    The function raises an UndefElemError if no unit exists with this
-    name, otherwise returns the validated unit name.
-
+    """
+    :param edge: edge containing the unit
+    :param unit_idx: index of the unit in the edge
+    :param unit_registry: store of defined units
+    :return: validated unit name
+    :raises UndefElemError: if no unit exists with this name
     """
     std_name = unit_registry.get(ICaseString(edge[unit_idx]))
 
@@ -540,10 +518,9 @@ def _load_roles(
 ) -> list[object]:
     """Load the given unit roles.
 
-    `unit` is the unit to load whose roles.
-    `cap_registry` is the store of previously added capabilities.
-    The function returns a list of loaded roles.
-
+    :param unit: unit to load whose roles
+    :param cap_registry: store of previously added capabilities
+    :return: a list of loaded roles
     """
     roles_list: list[object] = []
     unit_cap_reg = SelfIndexSet[ICaseString]()
@@ -563,12 +540,12 @@ def _load_roles(
 def _post_order(internal_units: Iterable[FuncUnit]) -> tuple[Any, ...]:
     """Create a post-order for internal units.
 
-    `internal_units` are the internal units.
     The function uses a reverse graph to represent the internal units,
     thus a topological order of the reverse graph is a post-order for
-    the normal graph. The function returns a tuple of the internal units
-    in post-order.
+    the normal graph.
 
+    :param internal_units: internal units
+    :return: a tuple of the internal units in post-order
     """
     rev_graph = _get_unit_graph(internal_units)
     return mapt(
@@ -580,14 +557,15 @@ def _post_order(internal_units: Iterable[FuncUnit]) -> tuple[Any, ...]:
 def _prep_proc_desc(processor: DiGraph) -> None:
     """Prepare the given processor.
 
-    `processor` is the processor to prepare.
     The function makes some preliminary checks against the processor and
     optimizes its structure by trying to only keep the effective units
-    needed in a typical program execution. It raises an EmptyProcError
-    if the processor doesn't contain any units, a NetworkXUnfeasible if
-    the processor isn't a DAG, and a BlockedCapError if input width
-    exceeds the minimum bus width.
+    needed in a typical program execution.
 
+    :param processor: processor to prepare
+    :raises EmptyProcError: if the processor doesn't contain any units
+    :raises NetworkXUnfeasible: if the processor isn't a DAG
+    :raises BlockedCapError: if input width exceeds the minimum bus
+                             width
     """
     _checks.chk_cycles(processor)
     port_info = _port_defs.PortGroup(  # type: ignore[call-arg]
@@ -603,8 +581,7 @@ def _prep_proc_desc(processor: DiGraph) -> None:
 def _sorted_units(hw_units: Iterable[Any]) -> tuple[Any, ...]:
     """Create a sorted list of the given units.
 
-    `hw_units` are the units to sort.
-
+    :param hw_units: units to sort
     """
     return container_utils.sorted_tuple(
         hw_units, key=~(basics.Self.model.name)
@@ -613,7 +590,7 @@ def _sorted_units(hw_units: Iterable[Any]) -> tuple[Any, ...]:
 
 @frozen
 class ProcessorDesc:
-    """Processor description"""
+    """Processor description."""
 
     in_ports: tuple[UnitModel, ...] = field(converter=tuple[UnitModel, ...])
 
@@ -629,8 +606,7 @@ class ProcessorDesc:
 def get_abilities(processor: ProcessorDesc) -> frozenset[ICaseString]:
     """Retrieve all capabilities supported by the given processor.
 
-    `processor` is the processor to retrieve whose capabilities.
-
+    :param processor: processor to retrieve whose capabilities
     """
     in_units = chain(processor.in_out_ports, processor.in_ports)
     return frozenset(
@@ -641,11 +617,11 @@ def get_abilities(processor: ProcessorDesc) -> frozenset[ICaseString]:
 def load_proc_desc(raw_desc: Mapping[object, Iterable[Any]]) -> ProcessorDesc:
     """Transform the given raw description into a processor one.
 
-    `raw_desc` is the raw description to extract a processor from.
-    The function returns a list of the functional units constituting the
-    processor. The order of the list dictates that the predecessor units
-    of a unit always succeed the unit.
+    The order of the list dictates that the predecessor units of a unit
+    always succeed the unit.
 
+    :param raw_desc: raw description to extract a processor from
+    :return: a list of the functional units constituting the processor
     """
     # Mypy requires all types to be instantiable(concrete) but
     # type_checking.map_ex uses the type only for casting.
@@ -665,8 +641,7 @@ def load_proc_desc(raw_desc: Mapping[object, Iterable[Any]]) -> ProcessorDesc:
 def _make_processor(proc_graph: DiGraph) -> ProcessorDesc:
     """Create a processor description from the given units.
 
-    `proc_desc` is the processor graph.
-
+    :param proc_desc: processor graph
     """
     unit_graph = _get_proc_units(proc_graph)
     in_out_ports: list[UnitModel] = []

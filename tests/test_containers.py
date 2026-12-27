@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.132.1, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -48,22 +48,14 @@ import container_utils
 
 
 class TestCoverage:
-    """Test case for fulfilling complete code coverage"""
+    """Test case for fulfilling complete code coverage."""
 
     def test_BagValDict_hash(self):
-        """Test BagValDict hashing.
-
-        `self` is this test case.
-
-        """
+        """Test BagValDict hashing."""
         hash(container_utils.BagValDict())
 
     def test_IndexedSet_repr(self):
-        """Test IndexedSet representation.
-
-        `self` is this test case.
-
-        """
+        """Test IndexedSet representation."""
         indexed_set = container_utils.IndexedSet[str](pydash.identity)
         indexed_set.add(test_env.TEST_DIR)
         assert repr(indexed_set)

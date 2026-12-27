@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.132.1, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -56,9 +56,8 @@ _T = typing.TypeVar("_T")
 def get_in_ports(processor: DiGraph) -> Generator[Any]:
     """Find the input ports.
 
-    `processor` is the processor to find whose input ports.
-    The function returns an iterator over the processor input ports.
-
+    :param processor: processor to find whose input ports
+    :return: an iterator over the processor input ports
     """
     return _get_ports(processor.in_degree)
 
@@ -66,24 +65,21 @@ def get_in_ports(processor: DiGraph) -> Generator[Any]:
 def get_out_ports(processor: DiGraph) -> Generator[Any]:
     """Find the output ports.
 
-    `processor` is the processor to find whose output ports.
-    The function returns an iterator over the processor output ports.
-
+    :param processor: processor to find whose output ports
+    :return: an iterator over the processor output ports
     """
     return _get_ports(processor.out_degree)
 
 
 @attr.frozen
 class PortGroup:
-    """Port group information"""
+    """Port group information."""
 
     def __init__(self, proc_supplier: object) -> None:
         """Extract port information from the indicated processor.
 
-        `self` is this port group.
-        `proc_supplier` is a functor that takes a function and calls it
-                        with a pre-configured processor.
-
+        :param proc_supplier: functor that takes a function and calls it
+                              with a pre-configured processor
         """
         type_checking.attrs_init(
             self,
@@ -102,8 +98,8 @@ class PortGroup:
 def _get_ports(degrees: Iterable[Iterable[_T]]) -> Generator[_T]:
     """Find the ports with respect to the given degrees.
 
-    `degrees` are the degrees of all units.
     A port is a unit with zero degree.
 
+    :param degrees: degrees of all units
     """
     return (unit for unit, deg in degrees if not deg)

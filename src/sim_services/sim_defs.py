@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.132.1, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -45,7 +45,7 @@ import attr
 
 
 class StallState(enum.StrEnum):
-    """Instruction stalling state"""
+    """Instruction stalling state."""
 
     NO_STALL = "U"
 
@@ -56,7 +56,7 @@ class StallState(enum.StrEnum):
 
 @attr.mutable(order=True)
 class InstrState:
-    """Instruction state"""
+    """Instruction state."""
 
     instr: int
 

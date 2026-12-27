@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.132.1, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -49,9 +49,8 @@ import program_defs
 def create_hw_instr(regs, categ):
     """Create a hardware instruction.
 
-    `regs` are the registers the instruction is operating on.
-    `categ` is the instruction category.
-
+    :param regs: registers the instruction is operating on
+    :param categ: instruction category
     """
     # Pylance can't match packed arguments to the number of positional
     # arguments.
@@ -62,9 +61,8 @@ def create_hw_instr(regs, categ):
 def exec_file(nb_file, run_path):
     """Execute a notebook file.
 
-    `nb_file` is the notebook file to execute.
-    `run_path` is the execution path.
-
+    :param nb_file: notebook file to execute
+    :param run_path: execution path
     """
     nbconvert.preprocessors.ExecutePreprocessor().preprocess(
         nbformat.read(nb_file, nbformat.NO_CONVERT),

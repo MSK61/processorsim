@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -57,12 +57,12 @@ def chk_terminals(
 ) -> None:
     """Check if new terminals have appeared after optimization.
 
-    `processor` is the processor to check.
-    `orig_port_info` is the original port information(before
-                     optimization).
     The function removes spurious output ports that might have appeared
     after trimming actions during optimization.
 
+    :param processor: processor to check
+    :param orig_port_info: original port information(before
+                           optimization)
     """
     new_out_ports = frozenset(_port_defs.get_out_ports(processor)).difference(
         orig_port_info.out_ports
@@ -75,11 +75,11 @@ def chk_terminals(
 def clean_struct(processor: DiGraph) -> None:
     """Clean the given processor structure.
 
-    `processor` is the processor to clean whose structure.
     The function removes capabilities in each unit that aren't supported
     in any of its predecessor units. It also removes incompatible edges
     (those connecting units having no capabilities in common).
 
+    :param processor: processor to clean whose structure
     """
     hw_units = networkx.topological_sort(processor)
 
@@ -91,9 +91,9 @@ def clean_struct(processor: DiGraph) -> None:
 def rm_empty_units(processor: Graph) -> None:
     """Remove empty units from the given processor.
 
-    `processor` is the processor to clean.
     The function removes units with no capabilities from the processor.
 
+    :param processor: processor to clean
     """
     unit_entries = tuple(processor.nodes(UNIT_ROLES_KEY))
 
@@ -107,12 +107,12 @@ def _chk_edge(
 ) -> frozenset[object]:
     """Check if the edge is useful.
 
-    `processor` is the processor containing the edge.
-    `edge` is the edge to check.
-    `dst_caps` is the set of capabilities of the destination unit.
     The function removes the given edge if it isn't needed. It returns
     the common capabilities between the units connected by the edge.
 
+    :param processor: processor containing the edge
+    :param edge: edge to check
+    :param dst_caps: set of capabilities of the destination unit
     """
     common_caps = dst_caps.intersection(
         _get_caps(processor.nodes[more_itertools.first(edge)][UNIT_ROLES_KEY])
@@ -127,13 +127,13 @@ def _chk_edge(
 def _clean_unit(processor: DiGraph, unit: object) -> None:
     """Clean the given unit properties.
 
-    `processor` is the processor containing the unit.
-    `unit` is the unit to clean whose properties.
     The function restricts the capabilities of the given unit to only
     those supported by its predecessors. It also removes incoming edges
     coming from a predecessor unit having no capabilities in common with
     the given unit.
 
+    :param processor: processor containing the unit
+    :param unit: unit to clean whose properties
     """
     unit_caps = frozenset(_get_caps(processor.nodes[unit][UNIT_ROLES_KEY]))
     pred_caps = map(
@@ -151,10 +151,8 @@ def _clean_unit(processor: DiGraph, unit: object) -> None:
 def _get_caps(roles: abc.Iterable[abc.Mapping[object, object]]) -> map[object]:
     """Extract the capabilities from the roles.
 
-    `roles` are the roles to extract capabilities from.
-    The function returns the capabilities corresponding to the given
-    roles.
-
+    :param roles: roles to extract capabilities from
+    :return: capabilities corresponding to the given roles
     """
     return map(operator.itemgetter(ROLE_NAME_KEY), roles)
 
@@ -164,12 +162,12 @@ def _rm_dead_end(
 ) -> None:
     """Remove a dead end from the given processor.
 
-    `processor` is the processor to remove the dead end from.
-    `dead_end` is the dead end to remove.
-    `in_ports` are the processor original input ports.
     A dead end is a port that looks like an output port after
     optimization actions have cut it off real output ports.
 
+    :param processor: processor to remove the dead end from
+    :param dead_end: dead end to remove
+    :param in_ports: processor's original input ports
     """
     if dead_end in in_ports:  # an in-port turned in-out port
         raise DeadInputError(
@@ -185,9 +183,8 @@ def _rm_dead_end(
 def _rm_dummy_edge(processor: Graph, edge: abc.Collection[object]) -> None:
     """Remove an edge from the given processor.
 
-    `processor` is the processor to remove the edge from.
-    `edge` is the edge to remove.
-
+    :param processor: processor to remove the edge from
+    :param edge: edge to remove
     """
     warning(
         "Units %s and %s have no capabilities in common, removing connecting "
@@ -200,9 +197,8 @@ def _rm_dummy_edge(processor: Graph, edge: abc.Collection[object]) -> None:
 def _rm_empty_unit(processor: Graph, unit: object) -> None:
     """Remove a unit from the given processor.
 
-    `processor` is the processor to remove the unit from.
-    `unit` is the unit to remove.
-
+    :param processor: processor to remove the unit from
+    :param unit: unit to remove
     """
     warning("No capabilities defined for unit %s, removing...", unit)
     processor.remove_node(unit)

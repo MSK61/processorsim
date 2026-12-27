@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -50,7 +50,7 @@ import processor_utils
 
 @attr.frozen
 class HwDesc:
-    """Hardware description"""
+    """Hardware description."""
 
     processor: processor_utils.ProcessorDesc
 
@@ -60,11 +60,11 @@ class HwDesc:
 def read_processor(proc_file: typing.IO[str]) -> HwDesc:
     """Read the processor description from the given file.
 
-    `proc_file` is the YAML file containing the processor description.
     The function constructs necessary processing structures from the
     given processor description file. It returns a processor
     description.
 
+    :param proc_file: YAML file containing the processor description
     """
     yaml_desc = yaml.safe_load(proc_file)
     microarch_key = "microarch"

@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.132.1, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -50,9 +50,8 @@ def format_obj(
 ) -> str:
     """Construct a string representation for the given object.
 
-    `cls_name` is the class name.
-    `field_strings` are the string representations of the object fields.
-
+    :param cls_name: class name
+    :param field_strings: string representations of the object fields
     """
     sep = ", "
     return f"{cls_name}({sep.join(field_strings)})"
@@ -60,22 +59,18 @@ def format_obj(
 
 @attr.frozen(auto_attribs=False, order=True)
 class ICaseString:
-    """Case-insensitive string"""
+    """Case-insensitive string."""
 
     def __contains__(self, item: str) -> bool:
         """Check if the item is a substring.
 
-        `self` is this case-insensitive string.
-        `item` is the substring to search for.
-
+        :param item: substring to search for
         """
         return self._GET_CANONICAL(item) in self._GET_CANONICAL(self.raw_str)
 
     def __str__(self) -> str:
-        """Return the printable string of this case-insensitive string.
-
-        `self` is this case-insensitive string.
-
+        """
+        :return: printable string of this case-insensitive string
         """
         return self.raw_str
 

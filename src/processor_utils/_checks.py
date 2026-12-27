@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -73,8 +73,7 @@ _VT = TypeVar("_VT")
 def chk_caps(processor: DiGraph) -> None:
     """Perform per-capability checks.
 
-    `processor` is the processor to check whose capabilities.
-
+    :param processor: processor to check whose capabilities
     """
     cap_checks: list[
         Callable[
@@ -104,10 +103,8 @@ def chk_caps(processor: DiGraph) -> None:
 def chk_cycles(processor: Graph) -> None:
     """Check the given processor for cycles.
 
-    `processor` is the processor to check.
-    The function raises a NetworkXUnfeasible if the processor isn't a
-    DAG.
-
+    :param processor: processor to check
+    :raises NetworkXUnfeasible: if the processor isn't a DAG
     """
     if not networkx.is_directed_acyclic_graph(processor):
         raise networkx.NetworkXUnfeasible
@@ -118,10 +115,9 @@ def chk_non_empty(
 ) -> None:
     """Check if the processor still has input ports.
 
-    `processor` is the processor to check.
-    `in_ports` are the processor original input ports.
-    The function raises an EmptyProcError if no input ports still exist.
-
+    :param processor: processor to check
+    :param in_ports: processor original input ports
+    :raises EmptyProcError: if no input ports still exist
     """
     if not more_itertools.first_true(
         in_ports, pred=basics.Self(processor)(basics.in_)
@@ -131,7 +127,7 @@ def chk_non_empty(
 
 @frozen
 class _SatInfo:
-    """Lock saturation information"""
+    """Lock saturation information."""
 
     read_lock: int
 
@@ -140,16 +136,14 @@ class _SatInfo:
 
 @frozen
 class _PathDescriptor:
-    """Path descriptor in multi-lock analysis"""
+    """Path descriptor in multi-lock analysis."""
 
     @classmethod
     def make_read_desc(cls, capability: object, start: object) -> typing.Self:
         """Create a read lock path description.
 
-        `cls` is the created object class.
-        `capability` is the path capability.
-        `start` is the path start unit.
-
+        :param capability: path capability
+        :param start: path start unit
         """
         return cls(~(basics.Self.read_lock), "read", capability, start)
 
@@ -157,10 +151,8 @@ class _PathDescriptor:
     def make_write_desc(cls, capability: object, start: object) -> typing.Self:
         """Create a write lock path description.
 
-        `cls` is the created object class.
-        `capability` is the path capability.
-        `start` is the path start unit.
-
+        :param capability: path capability
+        :param start: path start unit
         """
         return cls(~(basics.Self.write_lock), "write", capability, start)
 
@@ -175,7 +167,7 @@ class _PathDescriptor:
 
 @frozen
 class _PathLockCalc:
-    """Path lock calculator"""
+    """Path lock calculator."""
 
     def calc_lock(
         self,
@@ -184,10 +176,8 @@ class _PathLockCalc:
     ) -> int:
         """Calculate the path lock.
 
-        `self` is this path lock calculator.
-        `lock_key` is the lock key in the unit.
-        `path_desc_fact` is the path description factory function.
-
+        :param lock_key: lock key in the unit
+        :param path_desc_fact: path description factory function
         """
         return self._calc_path_lock(
             self._start_unit[lock_key],
@@ -197,13 +187,11 @@ class _PathLockCalc:
     def _get_tail_lock(self, path_desc: _PathDescriptor) -> int:
         """Get the common lock of tail paths.
 
-        `self` is this path lock calculator.
-        `path_desc` is the path descriptor.
-        The method returns the lock of successor paths, which has to be
-        the same for all units. If the paths have different locks, the
-        method raises a PathLockError. If the given list of units is
-        empty, the method returns a negative value.
-
+        :param path_desc: path descriptor
+        :return: a negative value if the given list of units is empty,
+                 otherwise the lock of successor paths, which has to be
+                 the same for all units
+        :raises PathLockError: if the paths have different locks
         """
         one_lock = -1
 
@@ -221,13 +209,11 @@ class _PathLockCalc:
     ) -> int:
         """Calculate the path lock.
 
-        `self` is this path lock calculator.
-        `unit_lock` is the lock status of the unit.
-        `path_desc` is the path descriptor.
-        The method raises a PathLockError if any path originating from
-        the start unit has multiple locks or differnt paths have
-        different locks.
-
+        :param unit_lock: lock status of the unit
+        :param path_desc: path descriptor
+        :raises PathLockError: if any path originating from the start
+                               unit has multiple locks or differnt paths
+                               have different locks
         """
         path_lock = 1 if unit_lock else 0
         tail_lock = self._get_tail_lock(path_desc)
@@ -252,10 +238,9 @@ class _PathLockCalc:
 def _add_port_link(graph: Graph, old_port: object, new_port: object) -> None:
     """Add a link between old and new ports.
 
-    `graph` is the graph containing ports.
-    `old_port` is the old port.
-    `new_port` is the new port.
-
+    :param graph: graph containing ports
+    :param old_port: old port
+    :param new_port: new port
     """
     graph.nodes[new_port][UNIT_WIDTH_KEY] += graph.nodes[old_port][
         UNIT_WIDTH_KEY
@@ -266,11 +251,11 @@ def _add_port_link(graph: Graph, old_port: object, new_port: object) -> None:
 def _aug_out_ports(processor: Graph, out_ports: Sequence[object]) -> object:
     """Unify the output ports in the processor.
 
-    `processor` is the processor containing the output ports.
-    `out_ports` are the output ports to weld.
     The function connects several output ports into a single output port
     and returns that single port.
 
+    :param processor: processor containing the output ports
+    :param out_ports: output ports to weld
     """
     return _aug_terminals(processor, out_ports)
 
@@ -278,11 +263,12 @@ def _aug_out_ports(processor: Graph, out_ports: Sequence[object]) -> object:
 def _aug_terminals(graph: Graph, ports: Sequence[object]) -> object:
     """Unify terminals indicated by degrees in the graph.
 
-    `graph` is the graph containing terminals.
-    `ports` are the terminals to unify.
     The function tries to connect several terminals into a single new
-    terminal. The function returns the newly added port.
+    terminal.
 
+    :param graph: graph containing terminals
+    :param ports: terminals to unify
+    :return: newly added port
     """
     try:
         return one(ports)
@@ -295,10 +281,9 @@ def _cap_in_edge(
 ) -> bool:
     """Check if the given capability is supported by the edge.
 
-    `processor` is the processor containing the edge.
-    `capability` is the capability to check.
-    `edge` is the edge to check.
-
+    :param processor: processor containing the edge
+    :param capability: capability to check
+    :param edge: edge to check
     """
     return all(_cap_in_unit(processor, capability, unit) for unit in edge)
 
@@ -306,10 +291,9 @@ def _cap_in_edge(
 def _cap_in_unit(processor: Graph, capability: object, unit: object) -> bool:
     """Check if the given capability is supported by the unit.
 
-    `processor` is the processor containing the unit.
-    `capability` is the capability to check.
-    `unit` is the unit to check.
-
+    :param processor: processor containing the unit
+    :param capability: capability to check
+    :param unit: unit to check
     """
     return any(
         role[ROLE_NAME_KEY] == capability
@@ -326,15 +310,14 @@ def _chk_cap_flow(
 ) -> None:
     """Check the flow capacity for the given capability and ports.
 
-    `anal_graph` is the analysis graph.
-    `capability_info` is the capability information.
-    `in_ports` are the input ports supporting the given capability.
-    `out_ports` are the output ports of the original processor.
-    `port_name_func` is the port reporting name function.
-    The function raises a BlockedCapError if the capability through any
-    input port can't flow with full or partial capacity from this input
-    port to the output ports.
-
+    :param anal_graph: analysis graph
+    :param capability_info: capability information
+    :param in_ports: input ports supporting the given capability
+    :param out_ports: output ports of the original processor
+    :param port_name_func: port reporting name function
+    :raises BlockedCapError: if the capability through any input port
+                             can't flow with full or partial capacity
+                             from this input port to the output ports
     """
     node_items = anal_graph.nodes.items()
     unit_anal_map = {
@@ -364,13 +347,11 @@ def _chk_cap_locks(
 ) -> None:
     """Check if the processor has paths with locks problems.
 
-    `processor` is the processor to check for probelmatic paths.
-    `post_ord` is the post-order of the processor functional units.
-    `capability` is the capability of lock paths under consideration.
-    `in_ports` are the input ports supporting the given capability.
-    The function raises a PathLockError if any paths with locks problems
-    exist.
-
+    :param processor: processor to check for probelmatic paths
+    :param post_ord: post-order of the processor functional units
+    :param capability: capability of lock paths under consideration
+    :param in_ports: input ports supporting the given capability
+    :raises PathLockError: if any paths with locks problems exist
     """
     path_locks: dict[object, _SatInfo] = {}
 
@@ -383,11 +364,9 @@ def _chk_cap_locks(
 def _chk_in_lock(in_lock_info: _SatInfo, path_desc: _PathDescriptor) -> None:
     """Check if paths from the input port don't have exactly one lock.
 
-    `in_lock_info` is the input lock information.
-    `path_desc` is the path descriptor.
-    The function raises a PathLockError if the paths at the given port
-    have no locks.
-
+    :param in_lock_info: input lock information
+    :param path_desc: path descriptor
+    :raises PathLockError: if the paths at the given port have no locks
     """
     if not path_desc.selector(in_lock_info):
         raise PathLockError(
@@ -407,13 +386,11 @@ def _chk_in_locks(
 ) -> None:
     """Check if paths from input ports don't have exactly one lock.
 
-    `in_ports` are the input ports to check whose locks.
-    `path_locks` are the map from a unit to the information of the path
-                 with maximum locks.
-    `capability` is the capability for which input paths are inspected.
-    The function raises a PathLockError if the paths at any port have no
-    locks.
-
+    :param in_ports: input ports to check whose locks
+    :param path_locks: map from a unit to the information of the path
+                       with maximum locks
+    :param capability: capability for which input paths are inspected
+    :raises PathLockError: if the paths at any port have no locks
     """
     for cur_port in in_ports:
         for path_desc_fact in [
@@ -433,14 +410,13 @@ def _chk_path_locks(
 ) -> None:
     """Check if paths from the given start unit contains multiple locks.
 
-    `start` is the starting unit of paths to check.
-    `processor` is the processor containing the start unit.
-    `path_locks` are the map from a unit to the information of the path
-                 with maximum locks.
-    `capability` is the capability of lock paths under consideration.
-    The function raises a PathLockError if any paths originating from
-    the given unit have multiple locks.
-
+    :param start: starting unit of paths to check
+    :param processor: processor containing the start unit
+    :param path_locks: map from a unit to the information of the path
+                       with maximum locks
+    :param capability: capability of lock paths under consideration
+    :raises PathLockError: if any paths originating from the given unit
+                           have multiple locks
     """
     succ_lst = tuple(processor.successors(start))
     sat_params = itertools.starmap(
@@ -458,10 +434,9 @@ def _chk_path_locks(
 def _chk_seg_lock(seg_lock: int, seg_desc: _PathDescriptor) -> None:
     """Check if the segment has exceeded the maximum allowed lock.
 
-    `seg_desc` is the segment descriptor.
-    `seg_lock` is the segment lock.
-    The method raises a PathLockError if the segment has multiple locks.
-
+    :param seg_desc: segment descriptor
+    :param seg_lock: segment lock
+    :raises PathLockError: if the segment has multiple locks
     """
     if seg_lock > 1:
         raise PathLockError(
@@ -479,14 +454,12 @@ def _chk_unit_flow(
 ) -> None:
     """Check the flow volume from an input port to outputs.
 
-    `min_width` is the minimum bus width.
-    `capability_info` is the information of the capability whose flow is
-                      checked.
-    `port_info` is the information of the port the flow is checked
-                starting from.
-    The function raises a BlockedCapError if the minimum bus width is
-    zero.
-
+    :param min_width: minimum bus width
+    :param capability_info: information of the capability whose flow is
+                            checked
+    :param port_info: information of the port the flow is checked
+                      starting from
+    :raises BlockedCapError: if the minimum bus width is zero
     """
     if not min_width:
         raise BlockedCapError(
@@ -499,11 +472,11 @@ def _chk_unit_flow(
 def _coll_cap_edges(graph: DiGraph) -> frozenset[tuple[Any, Any]]:
     """Collect capping edges from the given graph.
 
-    `graph` is the graph to collect edges from.
-    The function returns capping edges. A capping edge is the sole edge
-    on either side of a node that determines the maximum flow through
-    the node.
+    A capping edge is the sole edge on either side of a node that
+    determines the maximum flow through the node.
 
+    :param graph: graph to collect edges from
+    :return: capping edges
     """
     return frozenset(
         _get_cap_edge(graph, node)
@@ -515,9 +488,9 @@ def _coll_cap_edges(graph: DiGraph) -> frozenset[tuple[Any, Any]]:
 def _dist_edge_caps(graph: DiGraph) -> None:
     """Distribute capacities over edges as needed.
 
-    `graph` is the graph containing edges.
     The function distributes capacities over capping edges.
 
+    :param graph: graph containing edges
     """
     _set_capacities(graph, _coll_cap_edges(graph))
 
@@ -532,9 +505,8 @@ def _do_cap_checks(
 ) -> None:
     """Perform per-capability checks.
 
-    `processor` is the processor to check.
-    `cap_checks` are the checks to perform.
-
+    :param processor: processor to check
+    :param cap_checks: checks to perform
     """
     cap_units = _get_cap_units(processor)
     out_ports = tuple(_port_defs.get_out_ports(processor))
@@ -556,12 +528,10 @@ def _filter_by_cap(
 ) -> Generator[_T]:
     """Filter the given units by the specified capability.
 
-    `post_ord` is the post-order of the processor functional units.
-    `capability` is the capability to filter units by.
-    `processor` is the processor containing the units.
-    The function returns an iterable over only the units having the
-    given capability.
-
+    :param post_ord: post-order of the processor functional units
+    :param capability: capability to filter units by
+    :param processor: processor containing the units
+    :return: an iterable over only the units having the given capability
     """
     return (
         unit for unit in post_ord if _cap_in_unit(processor, capability, unit)
@@ -571,8 +541,7 @@ def _filter_by_cap(
 def _get_anal_graph(processor: Graph) -> DiGraph:
     """Create a processor bus width analysis graph.
 
-    `processor` is the processor to build an analysis graph from.
-
+    :param processor: processor to build an analysis graph from
     """
     width_graph = DiGraph()
     hw_units = enumerate(processor)
@@ -590,12 +559,12 @@ def _get_anal_graph(processor: Graph) -> DiGraph:
 def _get_cap_edge(graph: DiGraph, node: Any) -> Any:
     """Select the capping edge of a node.
 
-    `graph` is the graph containing the node.
-    `node` is the node to retrieve whose capping edge.
     A capping edge is the sole edge on either side of a node that
     determines the maximum flow through the node. Either the input edges
     or the output edges must contain exactly one edge.
 
+    :param graph: graph containing the node
+    :param node: node to retrieve whose capping edge
     """
     try:
         return one(graph.in_edges(node))
@@ -606,10 +575,9 @@ def _get_cap_edge(graph: DiGraph, node: Any) -> Any:
 def _get_cap_units(processor: DiGraph) -> abc.ItemsView[str, list[Any]]:
     """Create a mapping between capabilities and supporting input ports.
 
-    `processor` is the processor to create a capability-port map for.
-    The function returns an iterable of tuples; each tuple represents a
-    capability and its supporting units.
-
+    :param processor: processor to create a capability-port map for
+    :return: an iterable of tuples. Each tuple represents a capability
+             and its supporting units.
     """
     cap_unit_map: dict[str, list[Any]] = {}
     in_ports = _port_defs.get_in_ports(processor)
@@ -626,13 +594,13 @@ def _get_cap_units(processor: DiGraph) -> abc.ItemsView[str, list[Any]]:
 def _make_cap_graph(processor: Graph, capability: object) -> DiGraph:
     """Create a graph condensed for the given capability.
 
-    `processor` is the processor to create a graph from.
-    `capability` is the capability to consider while constructing the
-                 graph.
     The function creates a graph with all units in the original
     processor but only with edges connecting units having the given
     capability in common.
 
+    :param processor: processor to create a graph from
+    :param capability: capability to consider while constructing
+                       the graph
     """
     cap_graph = DiGraph(
         edge
@@ -648,9 +616,8 @@ def _set_capacities(
 ) -> None:
     """Assign capacities to capping edges.
 
-    `graph` is the graph containing edges.
-    `cap_edges` are the capping edges.
-
+    :param graph: graph containing edges
+    :param cap_edges: capping edges
     """
     for cur_edge in cap_edges:
         graph[cur_edge[0]][cur_edge[1]]["capacity"] = min(
@@ -661,10 +628,9 @@ def _set_capacities(
 def _unify_ports(graph: Graph, ports: Iterable[object]) -> int:
     """Unify ports in the graph.
 
-    `graph` is the graph containing terminals.
-    `ports` are the ports to unify.
-    The function returns the new port.
-
+    :param graph: graph containing terminals
+    :param ports: ports to unify
+    :return: new port
     """
     unified_port = graph.number_of_nodes()
     graph.add_node(unified_port, **{UNIT_WIDTH_KEY: 0})
@@ -684,12 +650,11 @@ def _update_graph(
 ) -> None:
     """Update width graph structures.
 
-    `idx` is the unit index.
-    `unit` is the unit name.
-    `processor` is the original processor.
-    `width_graph` is the bus width analysis graph.
-    `unit_idx_map` is the mapping between unit names and indices.
-
+    :param idx: unit index
+    :param unit: unit name
+    :param processor: original processor
+    :param width_graph: bus width analysis graph
+    :param unit_idx_map: mapping between unit names and indices
     """
     width_graph.add_node(idx, **processor.nodes[unit], **{_OLD_NODE_KEY: unit})
     unit_idx_map[unit] = idx
@@ -700,15 +665,17 @@ def _update_lock(
 ) -> int:
     """Update the lock based on the current and proposed values.
 
-    `old_lock` is the lock value so far.
-    `new_lock` is the new proposed lock value.
-    `path_desc` is the descriptor of the path for which the lock is
-                updated.
     The method initializes the current lock value if it hasn't already
     been initialized, otherwise it makes sure the new value matches the
-    old one. If the new value is different from the current one, the
-    method raises a PathLockError. The method returns the updated lock.
+    old one.
 
+    :param old_lock: lock value so far
+    :param new_lock: new proposed lock value
+    :param path_desc: descriptor of the path for which the lock is
+                      updated
+    :return: updated lock
+    :raises PathLockError: if the new value is different from the
+                           current one
     """
     if old_lock < 0 or new_lock == old_lock:
         return new_lock

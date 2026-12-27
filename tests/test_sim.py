@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -112,7 +112,7 @@ _UNITS_DESC = [
 
 
 class TestBasic:
-    """Test case for basic simulation scenarios"""
+    """Test case for basic simulation scenarios."""
 
     @mark.parametrize(
         "prog, cpu, util_tbl",
@@ -137,11 +137,9 @@ class TestBasic:
     def test_sim(self, prog, cpu, util_tbl):
         """Test executing a program.
 
-        `self` is this test case.
-        `prog` is the program to run.
-        `cpu` is the processor to run the program on.
-        `util_tbl` is the expected utilization table.
-
+        :param prog: program to run
+        :param cpu: processor to run the program on
+        :param util_tbl: expected utilization table
         """
         assert simulate(
             tuple(starmap(create_hw_instr, prog)), HwSpec(cpu)
@@ -149,14 +147,10 @@ class TestBasic:
 
 
 class TestFlow:
-    """Test case for instruction flow prioritization"""
+    """Test case for instruction flow prioritization."""
 
     def test_earlier_instructions_are_propagated_first(self):
-        """Test earlier instructions are selected first.
-
-        `self` is this test case.
-
-        """
+        """Test earlier instructions are selected first."""
         in_units = [
             UnitModel(name, 1, {categ: False}, LockInfo(True, False))
             for name, categ in [("ALU input", "ALU"), ("MEM input", "MEM")]
@@ -189,14 +183,10 @@ class TestFlow:
 
 
 class TestInSort:
-    """Test case for loading instructions into input units"""
+    """Test case for loading instructions into input units."""
 
     def test_inputs_are_lexicographically_sorted(self):
-        """Test instructions are fed into sorted input units.
-
-        `self` is this test case.
-
-        """
+        """Test instructions are fed into sorted input units."""
         in_unit, out_unit = (
             UnitModel(name, 1, {"ALU": uses_mem}, LockInfo(rd_lock, wr_lock))
             for name, rd_lock, wr_lock, uses_mem in [
@@ -216,7 +206,7 @@ class TestInSort:
 
 
 class TestOutputFlush:
-    """Test case for flushing instructions at output ports"""
+    """Test case for flushing instructions at output ports."""
 
     @mark.parametrize(
         "extra_instr_lst, last_instr", [([], 2), ([[[], "R3", "ALU"]], 3)]
@@ -226,11 +216,9 @@ class TestOutputFlush:
     ):
         """Test data hazards at output ports.
 
-        `self` is this test case.
-        `extra_instr_lst` is the extra instructions to execute after the
-                          ones causing the hazard.
-        `last_instr` is the last instruction number.
-
+        :param extra_instr_lst: extra instructions to execute after the
+                                ones causing the hazard
+        :param last_instr: last instruction number
         """
         prog = starmap(
             HwInstruction,
@@ -262,14 +250,10 @@ class TestOutputFlush:
 
 
 class TestPipeline:
-    """Test case for instruction flow in the pipeline"""
+    """Test case for instruction flow in the pipeline."""
 
     def test_instructions_flow_seamlessly(self):
-        """Test instructions are moved successfully along the pipeline.
-
-        `self` is this test case.
-
-        """
+        """Test instructions are moved successfully."""
         assert simulate(
             [
                 HwInstruction([], out_reg, "ALU")
@@ -302,17 +286,15 @@ class TestPipeline:
 
 
 class TestSim:
-    """Test case for program simulation"""
+    """Test case for program simulation."""
 
     @mark.parametrize("prog_file, proc_file, util_info", _SIM_CASES)
     def test_processor(self, prog_file, proc_file, util_info):
         """Test simulating a program on the given processor.
 
-        `self` is this test case.
-        `prog_file` is the program file.
-        `proc_file` is the processor description file.
-        `util_info` is the expected utilization information.
-
+        :param prog_file: program file
+        :param proc_file: processor description file
+        :param util_info: expected utilization information
         """
         cpu = read_proc_file("processors", proc_file)
         capabilities = processor_utils.get_abilities(cpu)
@@ -338,10 +320,8 @@ class TestSim:
     ):
         """Test executing an invalid instruction after a valid program.
 
-        `self` is this test case.
-        `valid_prog` is a sequence of valid instructions.
-        `util_tbl` is the utilization table.
-
+        :param valid_prog: sequence of valid instructions
+        :param util_tbl: utilization table
         """
         prog = starmap(HwInstruction, chain(valid_prog, [([], "R14", "MEM")]))
         with raises(StallError) as ex_chk:
@@ -362,14 +342,10 @@ class TestSim:
 
 
 class TestStall:
-    """Test case for stalled instructions"""
+    """Test case for stalled instructions."""
 
     def test_internal_stall_is_detected(self):
-        """Test detecting stalls in internal units.
-
-        `self` is this test case.
-
-        """
+        """Test detecting stalls in internal units."""
         in_unit, mid, out_unit = (
             UnitModel(name, width, {"ALU": False}, LockInfo(rd_lock, wr_lock))
             for name, width, rd_lock, wr_lock in [
@@ -398,14 +374,10 @@ class TestStall:
 
 
 class TestStallErr:
-    """Test case for stall error details"""
+    """Test case for stall error details."""
 
     def test_util_tbl_exists_in_StallError(self):
-        """Test dumping the utilizaiton table in stall errors.
-
-        `self` is this test case.
-
-        """
+        """Test dumping the utilizaiton table in stall errors."""
         long_input, mid, short_input, out_unit = (
             UnitModel(name, 1, {"ALU": False}, LockInfo(rd_lock, wr_lock))
             for name, rd_lock, wr_lock in [
@@ -443,8 +415,7 @@ class TestStallErr:
 def _make_proc_desc(units_desc):
     """Create a process description.
 
-    `units_desc` is the description of units.
-
+    :param units_desc: description of units
     """
     big_input, small_input1, mid1, small_input2, mid2, out_unit = (
         UnitModel(name, width, {"ALU": False}, LockInfo(rd_lock, wr_lock))

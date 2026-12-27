@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -61,7 +61,7 @@ from .sim_defs import InstrState, StallState
 
 @frozen
 class HostedInstr:
-    """Instruction hosted inside a functional unit"""
+    """Instruction hosted inside a functional unit."""
 
     host: str
 
@@ -70,7 +70,7 @@ class HostedInstr:
 
 @attr.mutable
 class InstrMovStatus:
-    """Status of moving instructions"""
+    """Status of moving instructions."""
 
     moved: list[HostedInstr] = attr.Factory(list)
 
@@ -78,18 +78,16 @@ class InstrMovStatus:
 
 
 class IInstrSink(abc.ABC):
-    """Instruction sink"""
+    """Instruction sink."""
 
     def fill_unit(
         self, util_info: BagValDict[str, InstrState], mem_busy: object
     ) -> InstrMovStatus:
         """Fill this sink with instructions from its donors.
 
-        `self` is this instruction sink.
-        `util_info` is the unit utilization information.
-        `mem_busy` is the memory busy flag.
-        The method returns the sink filling status.
-
+        :param util_info: unit utilization information
+        :param mem_busy: memory busy flag
+        :return: sink filling status
         """
         return self._fill(self._get_candidates(util_info), util_info, mem_busy)
 
@@ -98,9 +96,7 @@ class IInstrSink(abc.ABC):
     ) -> Iterable[HostedInstr]:
         """Find candidate instructions in the donors of this sink.
 
-        `self` is this instruction sink.
-        `util_info` is the unit utilization information.
-
+        :param util_info: unit utilization information
         """
         candidates = (
             self._get_new_guests(
@@ -119,9 +115,8 @@ class IInstrSink(abc.ABC):
     ) -> collections.abc.Generator[HostedInstr]:
         """Prepare new hosted instructions.
 
-        `src_unit` is the old host of instructions.
-        `instructions` are the new instructions to be hosted.
-
+        :param src_unit: old host of instructions
+        :param instructions: new instructions to be hosted
         """
         return (HostedInstr(src_unit, instr) for instr in instructions)
 
@@ -129,10 +124,8 @@ class IInstrSink(abc.ABC):
     def _accepts_cap(self, instr: int) -> object:
         """Check if the given instruction capability may be accepted.
 
-        `self` is this instruction sink.
-        `instr` is the instruction to evaluate the acceptance of whose
-                capability.
-
+        :param instr: instruction to evaluate the acceptance of whose
+                      capability
         """
 
     @abstractmethod
@@ -144,11 +137,9 @@ class IInstrSink(abc.ABC):
     ) -> InstrMovStatus:
         """Fill this sink.
 
-        `self` is this instruction sink.
-        `candidates` are a list of candidate instructions.
-        `util_info` is the unit utilization information.
-        `mem_busy` is the memory busy flag.
-
+        :param candidates: list of candidate instructions
+        :param util_info: unit utilization information
+        :param mem_busy: memory busy flag
         """
 
     @abstractmethod
@@ -159,18 +150,14 @@ class IInstrSink(abc.ABC):
     ) -> Iterable[HostedInstr]:
         """Pick the instructions to be accepted.
 
-        `self` is this instruction sink.
-        `candidates` are a list of candidate instructions.
-        `util_info` is the unit utilization information.
-
+        :param candidates: list of candidate instructions
+        :param util_info: unit utilization information
         """
 
     def _valid_candid(self, instr: InstrState) -> object:
         """Check if the given instruction is a good candidate.
 
-        `self` is this instruction sink.
-        `instr` is the instruction to evaluate whose acceptance chance.
-
+        :param instr: instruction to evaluate whose acceptance chance
         """
         return instr.stalled != StallState.DATA and self._accepts_cap(
             instr.instr
@@ -179,24 +166,18 @@ class IInstrSink(abc.ABC):
     @property
     @abstractmethod
     def _donors(self) -> Iterable[str]:
-        """Retrieve the names of the units ready to supply instructions.
-
-        `self` is this instruction sink.
-
-        """
+        """Names of the units ready to supply instructions."""
 
 
 @frozen
 class OutSink(IInstrSink):
-    """Dummy sink for flushing output ports"""
+    """Dummy sink for flushing output ports."""
 
     def _accepts_cap(self, instr: int) -> typing.Literal[True]:
         """Always accept all instructions.
 
-        `self` is this output sink.
-        `instr` is the instruction to evaluate the acceptance of whose
-                capability, unused.
-
+        :param instr: instruction to evaluate the acceptance of whose
+                      capability, unused
         """
         return True
 
@@ -208,11 +189,9 @@ class OutSink(IInstrSink):
     ) -> InstrMovStatus:
         """Commit all candidate instructions to the output.
 
-        `self` is this output sink.
-        `candidates` are a list of candidate instructions.
-        `util_info` is unused.
-        `mem_busy` is unused.
-
+        :param candidates: list of candidate instructions
+        :param util_info: unused
+        :param mem_busy: unused
         """
         return InstrMovStatus(list(candidates))
 
@@ -223,20 +202,14 @@ class OutSink(IInstrSink):
     ) -> Iterable[HostedInstr]:
         """Pick all prospective instructions unconditionally.
 
-        `self` is this output sink.
-        `candidates` are a list of candidate instructions.
-        `util_info` is the unit utilization information, unused.
-
+        :param candidates: list of candidate instructions
+        :param util_info: unit utilization information, unused
         """
         return tuple(candidates)
 
     @property
     def _donors(self) -> Iterator[str]:
-        """Retrieve the names of the output units.
-
-        `self` is this output sink.
-
-        """
+        """Names of the output units."""
         return self._out_ports
 
     _out_ports: Iterator[str]
@@ -244,15 +217,13 @@ class OutSink(IInstrSink):
 
 @frozen
 class UnitSink(IInstrSink):
-    """Instruction sink wrapper for functional units"""
+    """Instruction sink wrapper for functional units."""
 
     def _accepts_cap(self, instr: int) -> bool:
         """Check if the given instruction capability may be accepted.
 
-        `self` is this unit sink.
-        `instr` is the instruction to evaluate the acceptance of whose
-                capability.
-
+        :param instr: instruction to evaluate the acceptance of whose
+                      capability
         """
         return self.program[instr].categ in self.unit.model.roles
 
@@ -264,11 +235,9 @@ class UnitSink(IInstrSink):
     ) -> InstrMovStatus:
         """Move candidate instructions between units.
 
-        `self` is this unit sink.
-        `candidates` are a list of candidate instructions.
-        `util_info` is the unit utilization information.
-        `mem_busy` is the memory busy flag.
-
+        :param candidates: list of candidate instructions
+        :param util_info: unit utilization information
+        :param mem_busy: memory busy flag
         """
         candid_iter = iter(candidates)
         mov_res = InstrMovStatus()
@@ -293,10 +262,8 @@ class UnitSink(IInstrSink):
     ) -> Iterable[HostedInstr]:
         """Pick the instructions to be accepted.
 
-        `self` is this unit sink.
-        `candidates` are a list of candidate instructions.
-        `util_info` is the unit utilization information.
-
+        :param candidates: list of candidate instructions
+        :param util_info: unit utilization information
         """
         # Earlier instructions in the program are selected first.
         return sorted(
@@ -308,11 +275,7 @@ class UnitSink(IInstrSink):
 
     @property
     def _donors(self) -> map[str]:
-        """Retrieve the predecessor names.
-
-        `self` is this unit sink.
-
-        """
+        """Predecessor names."""
         return map(~(fastcore.basics.Self.name), self.unit.predecessors)
 
     unit: processor_utils.units.FuncUnit
@@ -329,14 +292,12 @@ def _mov_candidate(
 ) -> bool:
     """Move a candidate instruction between units.
 
-    `unit_sink` is the unit sink.
-    `candid_iter` is an iterator over the candidate instructions.
-    `util_info` is the unit utilization information.
-    `mem_busy` is the memory busy flag.
-    `mov_res` is the move result to update the moved instructions in.
-    The method returns a flag indicating if moving instructions is still
-    possible.
-
+    :param unit_sink: unit sink
+    :param candid_iter: an iterator over the candidate instructions
+    :param util_info: unit utilization information
+    :param mem_busy: memory busy flag
+    :param mov_res: move result to update the moved instructions in
+    :return: a flag indicating if moving instructions is still possible
     """
     if _utils.unit_full(
         unit_sink.unit.model.width, util_info[unit_sink.unit.model.name]

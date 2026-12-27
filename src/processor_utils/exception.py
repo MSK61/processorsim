@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.133.0, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -52,16 +52,14 @@ from errors import EXCEPTION, ElementValue, ErrorElement, SimErrorBase
 
 @EXCEPTION
 class BadEdgeError(SimErrorBase):
-    """Bad edge error"""
+    """Bad edge error."""
 
     def __init__(self, msg_tmpl: str, edge: object) -> None:
         """Create a bad edge error.
 
-        `self` is this bad edge error.
-        `msg_tmpl` is the error message format taking the bad edge as a
-                   keyword argument.
-        `edge` is the bad edge.
-
+        :param msg_tmpl: error message format taking the bad edge as a
+                         keyword argument
+        :param edge: bad edge
         """
         self._init_simple(msg_tmpl, [ErrorElement(self.EDGE_KEY, edge)])
 
@@ -72,21 +70,18 @@ class BadEdgeError(SimErrorBase):
 
 @EXCEPTION
 class BadWidthError(SimErrorBase):
-    """Bad Width error
+    """Bad Width error.
 
     A unit width is bad if it isn't positive.
-
     """
 
     def __init__(self, msg_tmpl: str, unit: object, width: object) -> None:
         """Create a bad width error.
 
-        `self` is this bad width error.
-        `msg_tmpl` is the error message format taking in order the
-                   offending unit and width as keyword arguments.
-        `unit` is the unit with a bad width.
-        `width` is the bad width.
-
+        :param msg_tmpl: error message format taking in order the
+                         offending unit and width as keyword arguments
+        :param unit: unit with a bad width
+        :param width: bad width
         """
         self._init_simple(
             msg_tmpl,
@@ -109,21 +104,18 @@ class BadWidthError(SimErrorBase):
 
 @EXCEPTION
 class DeadInputError(SimErrorBase):
-    """Dead input port error
+    """Dead input port error.
 
     A dead input port is one that is connected to units none of which is
     supporting any of the input port capabilities.
-
     """
 
     def __init__(self, msg_tmpl: str, port: object) -> None:
         """Create a dead input error.
 
-        `self` is this dead input error.
-        `msg_tmpl` is the error message format taking the blocked port
-                   as a keyword argument.
-        `port` is the blocked input port.
-
+        :param msg_tmpl: error message format taking the blocked port as
+                         a keyword argument
+        :param port: blocked input port
         """
         self._init_simple(msg_tmpl, [ErrorElement(self.PORT_KEY, port)])
 
@@ -134,19 +126,17 @@ class DeadInputError(SimErrorBase):
 
 @EXCEPTION
 class DupElemError(SimErrorBase):
-    """Duplicate set element error"""
+    """Duplicate set element error."""
 
     def __init__(
         self, msg_tmpl: str, old_elem: object, new_elem: object
     ) -> None:
         """Create a duplicate element error.
 
-        `self` is this duplicate element error.
-        `msg_tmpl` is the error message format taking in order the old
-                   and new elements as keyword arguments.
-        `old_elem` is the element already existing.
-        `new_elem` is the element just discovered.
-
+        :param msg_tmpl: error message format taking in order the old
+                         and new elements as keyword arguments
+        :param old_elem: element already existing
+        :param new_elem: element just discovered
         """
         self._init_simple(
             msg_tmpl,
@@ -168,12 +158,12 @@ class DupElemError(SimErrorBase):
 
 
 class EmptyProcError(RuntimeError):
-    """Empty processor error"""
+    """Empty processor error."""
 
 
 @EXCEPTION
 class PathLockError(SimErrorBase):
-    """Path lock error"""
+    """Path lock error."""
 
     def __init__(
         self,
@@ -184,13 +174,11 @@ class PathLockError(SimErrorBase):
     ) -> None:
         """Create a multi-lock error.
 
-        `self` is this multi-lock error.
-        `msg_tmpl` is the error message format taking the multi-lock
-                   segment as a keyword argument.
-        `start` is the path start unit.
-        `lock_type` is the type of locks along the path.
-        `capability` is the capability for which the path was computed.
-
+        :param msg_tmpl: error message format taking the multi-lock
+                         segment as a keyword argument
+        :param start: path start unit
+        :param lock_type: type of locks along the path
+        :param capability: capability for which the path was computed
         """
         self._init_simple(
             msg_tmpl,
@@ -221,7 +209,7 @@ class PathLockError(SimErrorBase):
 
 @frozen
 class ComponentInfo:
-    """Component information"""
+    """Component information."""
 
     std_name: str
 
@@ -230,7 +218,7 @@ class ComponentInfo:
 
 @frozen
 class CapPortInfo:
-    """Capability-port combination information"""
+    """Capability-port combination information."""
 
     capability_info: ComponentInfo
 
@@ -239,23 +227,20 @@ class CapPortInfo:
 
 @EXCEPTION
 class BlockedCapError(SimErrorBase):
-    """Blocked Input capability error
+    """Blocked Input capability error.
 
     A blocked input capability is one that if fed to a supporting input
     port won't reach all outputs with full or partial width from the
     input it was fed to.
-
     """
 
     def __init__(self, msg_tmpl: str, blocking_info: CapPortInfo) -> None:
         """Create a blocked input capability error.
 
-        `self` is this blocked input capability error.
-        `msg_tmpl` is the error message format taking in order the
-                   capability, port, actual, and maximum bus widths as
-                   keyword arguments.
-        `blocking_info` is the blocking information.
-
+        :param msg_tmpl: error message format taking in order the
+                         capability, port and actual and maximum bus
+                         widths as keyword arguments
+        :param blocking_info: blocking information
         """
         self._init(
             msg_tmpl,
@@ -272,8 +257,7 @@ class BlockedCapError(SimErrorBase):
     def _make_elem_val(comp: ComponentInfo) -> ElementValue:
         """Create an element value out of a component.
 
-        `comp` is the component to use for creating the element value.
-
+        :param comp: component to use for creating the element value
         """
         return ElementValue(
             *(

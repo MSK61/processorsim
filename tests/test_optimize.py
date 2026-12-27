@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -53,18 +53,17 @@ from processor_utils.units import FuncUnit, LockInfo, UnitModel
 
 
 class TestClean:
-    """Test case for cleaning(optimizing) a processor"""
+    """Test case for cleaning(optimizing) a processor."""
 
     def test_data_path_cut_before_output_is_removed(self, caplog):
         """Test a data path that ends before reaching an output.
 
-        `self` is this test case.
-        `caplog` is the log capture fixture.
         Initially a data path never ends before reaching an output(since
         outputs in the first place are taken from where all paths end),
         however due to optimization operations a path may be cut before
         reaching its output so that a dead end may appear.
 
+        :param caplog: log capture fixture
         """
         caplog.set_level(WARNING)
         proc_desc = read_proc_file(
@@ -87,9 +86,7 @@ class TestClean:
     def test_unit_with_empty_capabilities_is_removed(self, caplog):
         """Test loading a unit with no capabilities.
 
-        `self` is this test case.
-        `caplog` is the log capture fixture.
-
+        :param caplog: log capture fixture
         """
         caplog.set_level(WARNING)
         assert read_proc_file(
@@ -104,14 +101,12 @@ class TestClean:
 
 
 class TestEdgeRemoval:
-    """Test case for removing incompatible edges"""
+    """Test case for removing incompatible edges."""
 
     def test_incompatible_edge_is_removed(self, caplog):
         """Test an edge connecting two incompatible units.
 
-        `self` is this test case.
-        `caplog` is the log capture fixture.
-
+        :param caplog: log capture fixture
         """
         caplog.set_level(WARNING)
         proc_desc = read_proc_file(
@@ -141,14 +136,10 @@ class TestEdgeRemoval:
 
 
 class TestWidth:
-    """Test case for checking data path width"""
+    """Test case for checking data path width."""
 
     def test_output_more_capable_than_input(self):
-        """Test an output which has more capabilities than the input.
-
-        `self` is this test case.
-
-        """
+        """Test an output which has more capabilities than the input."""
         test_utils.chk_two_units(
             "optimization", "oneCapabilityInputAndTwoCapabilitiesOutput.yaml"
         )

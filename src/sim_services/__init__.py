@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -81,16 +81,14 @@ _VT = TypeVar("_VT")
 
 @errors.EXCEPTION
 class StallError(errors.SimErrorBase):
-    """Stalled processor error"""
+    """Stalled processor error."""
 
     def __init__(self, msg_tmpl: str, stalled_state: object) -> None:
         """Create a stalled processor error.
 
-        `self` is this stalled processor error.
-        `msg_tmpl` is the error message format taking the stalled
-                   processor state as a keyword argument.
-        `stalled_state` is the stalled processor state.
-
+        :param msg_tmpl: error message format taking the stalled
+                         processor state as a keyword argument
+        :param stalled_state: stalled processor state
         """
         self._init_simple(
             msg_tmpl, [errors.ErrorElement(self.STATE_KEY, stalled_state)]
@@ -103,7 +101,7 @@ class StallError(errors.SimErrorBase):
 
 @frozen
 class HwSpec:
-    """Hardware specification"""
+    """Hardware specification."""
 
     processor_desc: ProcessorDesc
 
@@ -113,11 +111,7 @@ class HwSpec:
     # member of attr.field.
     @typing.cast(Any, name_unit_map).default
     def _(self) -> dict[str, UnitModel]:
-        """Build the name-to-unit mapping.
-
-        `self` is this hardware specification.
-
-        """
+        """Build the name-to-unit mapping."""
         models = chain(
             self.processor_desc.in_ports,
             self.processor_desc.in_out_ports,
@@ -137,10 +131,9 @@ def simulate(
 ) -> list[BagValDict[str, InstrState]]:
     """Run the given program on the processor.
 
-    `program` is the program to run.
-    `hw_info` is the processor information.
-    The function returns the pipeline diagram.
-
+    :param program: program to run
+    :param hw_info: processor information
+    :return: pipeline diagram
     """
     util_tbl: list[BagValDict[str, InstrState]] = []
     acc_queues = _build_acc_plan(enumerate(program))
@@ -155,7 +148,7 @@ def simulate(
 
 @mutable
 class _AcceptStatus:
-    """Instruction acceptance status"""
+    """Instruction acceptance status."""
 
     accepted: object = field(default=True, init=False)
 
@@ -164,41 +157,27 @@ class _AcceptStatus:
 
 @mutable
 class _IssueInfo:
-    """Instruction issue information record"""
+    """Instruction issue information record."""
 
     def bump_input(self) -> None:
-        """Increment the entered instructions index.
-
-        `self` is this issue information record.
-
-        """
+        """Increment the entered instructions index."""
         self._entered += 1
 
     def pump_outputs(self, outputs: int) -> None:
         """Pump outputs out of the pipeline.
 
-        `self` is this issue information record.
-        `outputs` are the number of outputs to pump out of the pipeline.
-
+        :param outputs: number of outputs to pump out of the pipeline
         """
         self._exited += outputs
 
     @property
     def entered(self) -> int:
-        """Instruction index
-
-        `self` is this issue information record.
-
-        """
+        """Instruction index."""
         return self._entered
 
     @property
     def in_flight(self) -> bool:
-        """True if there're in-flight instructions, otherwise False
-
-        `self` is this issue information record.
-
-        """
+        """A flag indicating if there're in-flight instructions."""
         return self._exited < self._entered
 
     _entered: int = field(default=0, init=False)
@@ -208,7 +187,7 @@ class _IssueInfo:
 
 @frozen
 class _RegAvailState:
-    """Registers availability state"""
+    """Registers availability state."""
 
     avail: object
 
@@ -217,7 +196,7 @@ class _RegAvailState:
 
 @frozen
 class _TransitionUtil:
-    """Utilization transition of a single unit between two pulses"""
+    """Utilization transition of a single unit between two pulses."""
 
     old_util: collections.abc.Collection[InstrState]
 
@@ -233,15 +212,15 @@ def _accept_instr(
 ) -> None:
     """Try to accept the next instruction to an input unit.
 
-    `issue_rec` is the issue record.
-    `instr_categ` is the next instruction category.
-    `input_iter` is an iterator over the input processing units to
-                 select from for issuing the instruction.
-    `util_info` is the unit utilization information.
-    `accept_res` is the instruction acceptance result.
     The function tries to find an appropriate unit to issue the
     instruction to. It then updates the utilization information.
 
+    :param issue_rec: issue record
+    :param instr_categ: next instruction category
+    :param input_iter: iterator over the input processing units to
+                       select from for issuing the instruction
+    :param util_info: unit utilization information
+    :param accept_res: instruction acceptance result
     """
     accept_res.accepted = False
     more_itertools.consume(
@@ -263,15 +242,14 @@ def _accept_in_unit(
 ) -> bool:
     """Try to accept the next instruction to the given unit.
 
-    `input_iter` is an iterator over the input processing units to
-                 select from for issuing the instruction.
-    `instr_categ` is the next instruction category.
-    `accept_res` is the instruction acceptance result.
-    `util_info` is the unit utilization information.
-    `issue_rec` is the issue record.
-    The function returns whether no more input units should be attempted
-    to accept the instruction.
-
+    :param input_iter: iterator over the input processing units to
+                       select from for issuing the instruction
+    :param instr_categ: next instruction category
+    :param accept_res: instruction acceptance result
+    :param util_info: unit utilization information
+    :param issue_rec: issue record
+    :return: a flag indicating whether no more input units should be
+             attempted to accept the instruction
     """
     try:
         unit = next(input_iter)
@@ -296,11 +274,9 @@ def _add_access(
 ) -> None:
     """Append the instruction access to the given plan.
 
-    `instr` is the instruction to append whose access to the access
-            plan.
-    `instr_index` is the instruction index.
-    `builders` are the registry access plan builders.
-
+    :param instr: instruction to append whose access to the access plan
+    :param instr_index: instruction index
+    :param builders: registry access plan builders
     """
     _add_rd_access(instr_index, builders, instr.sources)
     _add_wr_access(instr_index, builders[instr.destination])
@@ -313,10 +289,9 @@ def _add_rd_access(
 ) -> None:
     """Register the read access of the given registers.
 
-    `instr` is the instruction index.
-    `builders` are the registry access plan builders.
-    `registers` are the registers which will be read-accessed.
-
+    :param instr: instruction index
+    :param builders: registry access plan builders
+    :param registers: registers which will be read-accessed
     """
     for reg in registers:
         builders[reg].append(AccessType.READ, instr)
@@ -325,9 +300,8 @@ def _add_rd_access(
 def _add_wr_access(instr: int, builder: RegAccQBuilder) -> None:
     """Register the write access of the given instruction.
 
-    `instr` is the instruction index.
-    `builder` is the access plan builder.
-
+    :param instr: instruction index
+    :param builder: access plan builder
     """
     builder.append(AccessType.WRITE, instr)
 
@@ -337,9 +311,8 @@ def _build_acc_plan(
 ) -> dict[object, RegAccessQueue]:
     """Build the registry access plan through the program lifetime.
 
-    `program` is the program to build a registry access plan for.
-    The function returns the registry access plan.
-
+    :param program: program to build a registry access plan for
+    :return: registry access plan
     """
     builders: defaultdict[object, RegAccQBuilder] = defaultdict(RegAccQBuilder)
 
@@ -354,8 +327,7 @@ def _build_cap_map(
 ) -> dict[object, list[UnitModel]]:
     """Build the capability map for input units.
 
-    `inputs` are the input processing units.
-
+    :param inputs: input processing units
     """
     cap_map: dict[object, list[UnitModel]] = {}
 
@@ -369,9 +341,7 @@ def _build_cap_map(
 def _calc_unstalled(instructions: Iterable[InstrState]) -> int:
     """Count the number of unstalled instructions.
 
-    `instructions` are the list of instructions to count unstalled ones
-                   in.
-
+    :param instructions: list of instructions to count unstalled ones in
     """
     return more_itertools.quantify(
         instructions, lambda instr: instr.stalled == StallState.NO_STALL
@@ -387,14 +357,12 @@ def _chk_data_stall(
 ) -> StallState:
     """Check if the instruction should have a data stall.
 
-    `unit_locks` are the unit lock information.
-    `instr_index` is the index of the instruction to check whose data
-                  stall status.
-    `instr` is the instruction to check whose data stall status.
-    `acc_queues` are the planned access queues for registers.
-    `reqs_to_clear` are the requests to be cleared from the access
-                    queues.
-
+    :param unit_locks: unit lock information
+    :param instr_index: index of the instruction to check whose data
+                        stall status
+    :param instr: instruction to check whose data stall status
+    :param acc_queues: planned access queues for registers
+    :param reqs_to_clear: requests to be cleared from the access queues
     """
     avail_state = _regs_avail(unit_locks, instr_index, instr, acc_queues)
 
@@ -410,14 +378,12 @@ def _chk_full_stall(
 ) -> None:
     """Check if the whole processor has stalled.
 
-    `old_util` is the utilization information of the previous clock
-               pulse.
-    `new_util` is the utilization information of the current clock
-               pulse.
-    `util_tbl` is the utilization table.
-    The function analyzes old and new utilization information and throws
-    a StallError if a full stall is detected.
+    The function analyzes old and new utilization information.
 
+    :param old_util: utilization information of the previous clock pulse
+    :param new_util: utilization information of the current clock pulse
+    :param util_tbl: utilization table
+    :raises StallError: if a full stall is detected
     """
     if new_util == old_util:
         raise StallError(
@@ -435,16 +401,14 @@ def _chk_hazards(
 ) -> None:
     """Check different types of hazards.
 
-    `old_util` is the utilization information of the previous clock
-               pulse.
-    `new_util` is the utilization information of the current clock
-               pulse.
-    `name_unit_map` is the name-to-unit mapping.
-    `program` is the master instruction list.
-    `acc_queues` are the planned access queues for registers.
     The function analyzes old and new utilization information and marks
-    stalled instructions appropriately according to idientified hazards.
+    stalled instructions appropriately according to identified hazards.
 
+    :param old_util: utilization information of the previous clock pulse
+    :param new_util: utilization information of the current clock pulse
+    :param name_unit_map: name-to-unit mapping
+    :param program: master instruction list
+    :param acc_queues: planned access queues for registers
     """
     reqs_to_clear: dict[object, MutableSequence[object]] = {}
 
@@ -473,13 +437,12 @@ def _chk_avail_regs(
 ) -> bool:
     """Check if the given registers can be accessed.
 
-    `avail_regs` are the list of available registers.
-    `lock` is the locking flag.
-    `new_regs` are the potential registers to be added to the available
-               registers list.
-    `acc_queues` are the planned access queues for registers.
-    `req_params` are the request parameters.
-
+    :param avail_regs: list of available registers
+    :param lock: locking flag
+    :param new_regs: potential registers to be added to the available
+                     registers list
+    :param acc_queues: planned access queues for registers
+    :param req_params: request parameters
     """
     if not lock:
         return True
@@ -497,13 +460,13 @@ def _clr_src_units(
 ) -> None:
     """Clear the utilization of units releasing instructions.
 
-    `instructions` are the information of instructions being moved from
-                   one unit to a predecessor, sorted by their program
-                   index.
-    `util_info` is the unit utilization information.
     The function clears the utilization information of units from which
     instructions were moved to predecessor units.
 
+    :param instructions: information of instructions being moved from
+                         one unit to a predecessor, sorted by their
+                         program index
+    :param util_info: unit utilization information
     """
     for cur_instr in instructions:
         del util_info[cur_instr.host][cur_instr.index_in_host]
@@ -514,9 +477,8 @@ def _count_outputs(
 ) -> int:
     """Count the number of unstalled outputs.
 
-    `outputs` are all the output units.
-    `util_info` is the unit utilization information.
-
+    :param outputs: all the output units
+    :param util_info: unit utilization information
     """
     return sum(_calc_unstalled(util_info[out_port]) for out_port in outputs)
 
@@ -529,12 +491,11 @@ def _fill_cp_util(
 ) -> None:
     """Calculate the utilization of a new clock pulse.
 
-    `processor` is the processor to fill the utilization of whose units
-                at the current clock pulse.
-    `program` is the program to execute.
-    `util_info` is the unit utilization information to fill.
-    `issue_rec` is the issue record.
-
+    :param processor: processor to fill the utilization of whose units
+                      at the current clock pulse
+    :param program: program to execute
+    :param util_info: unit utilization information to fill
+    :param issue_rec: issue record
     """
     in_units = chain(processor.in_out_ports, processor.in_ports)
     dst_units = more_itertools.prepend(
@@ -562,13 +523,12 @@ def _fill_inputs(
 ) -> None:
     """Fetch new program instructions into the pipeline.
 
-    `cap_unit_map` is the mapping between capabilities and units.
-    `program` is the program to fill the input units from whose
-              instructions.
-    `util_info` is the unit utilization information.
-    `mem_busy` is the memory busy flag.
-    `issue_rec` is the issue record.
-
+    :param cap_unit_map: mapping between capabilities and units
+    :param program: program to fill the input units from whose
+                    instructions
+    :param util_info: unit utilization information
+    :param mem_busy: memory busy flag
+    :param issue_rec: issue record
     """
     prog_len = len(program)
     accept_res = _AcceptStatus(mem_busy)
@@ -588,12 +548,11 @@ def _fill_unit(
 ) -> object:
     """Fill an output with instructions from its predecessors.
 
-    `unit` is the destination unit to fill.
-    `util_info` is the unit utilization information.
-    `mem_busy` is the memory busy flag.
-    The function returns a flag indicating if a memory access is
-    currently in progess.
-
+    :param unit: destination unit to fill
+    :param util_info: unit utilization information
+    :param mem_busy: memory busy flag
+    :return: a flag indicating if a memory access is currently in
+             progess
     """
     mov_res = unit.fill_unit(util_info, mem_busy)
     _clr_src_units(
@@ -606,10 +565,8 @@ def _fill_unit(
 def _get_out_ports(processor: ProcessorDesc) -> map[str]:
     """Find all units at the processor output boundary.
 
-    `processor` is the processor to find whose output ports.
-    The function returns an iterable over all port names at the output
-    boundary.
-
+    :param processor: processor to find whose output ports
+    :return: an iterable over all port names at the output boundary
     """
     return map(
         ~(basics.Self.name),
@@ -628,11 +585,10 @@ def _issue_instr(
 ) -> None:
     """Issue the next instruction to the issue list.
 
-    `instr_lst` is the list of hosted instructions in  a unit.
-    `mem_access` is the hosting unit memory access flag.
-    `issue_rec` is the issue record.
-    `accept_res` is the instruction acceptance result.
-
+    :param instr_lst: list of hosted instructions in a unit
+    :param mem_access: hosting unit memory access flag
+    :param issue_rec: issue record
+    :param accept_res: instruction acceptance result
     """
     instr_lst.append(InstrState(issue_rec.entered))
     issue_rec.bump_input()
@@ -646,11 +602,10 @@ def _mov_flights(
 ) -> bool:
     """Move the instructions inside the pipeline.
 
-    `dst_units` are the destination processing units.
-    `util_info` is the unit utilization information.
-    The function returns a flag indicating if a memory access is
-    currently in progess.
-
+    :param dst_units: destination processing units
+    :param util_info: unit utilization information
+    :return: a flag indicating if a memory access is currently in
+             progess
     """
     mem_busy = False
 
@@ -669,13 +624,12 @@ def _regs_avail(
 ) -> _RegAvailState:
     """Check if all needed registers can be accessed.
 
-    `unit_locks` are the unit lock information.
-    `instr_index` is the index of the instruction to check whose access
-                  to registers.
-    `instr` is the instruction to check whose access to registers.
-    `acc_queues` are the planned access queues for registers.
-    The function returns the registers availability state.
-
+    :param unit_locks: unit lock information
+    :param instr_index: index of the instruction to check whose access
+                        to registers
+    :param instr: instruction to check whose access to registers
+    :param acc_queues: planned access queues for registers
+    :return: registers availability state
     """
     avail_reg_lists: list[Iterable[object]] = []
     return (
@@ -704,11 +658,10 @@ def _regs_loaded(
 ) -> typing.Optional[InstrState]:
     """Check if the registers were previously loaded.
 
-    `old_unit_util` is the unit utilization information of the previous
-                    clock pulse.
-    `instr` is the index of the instruction whose registers are to be
-            checked for being previously loaded.
-
+    :param old_unit_util: unit utilization information of the previous
+                          clock pulse
+    :param instr: index of the instruction whose registers are to be
+                  checked for being previously loaded
     """
     return more_itertools.first_true(
         old_unit_util,
@@ -727,12 +680,11 @@ def _run_cycle(
 ) -> None:
     """Run a single clock cycle.
 
-    `program` is the program to run whose instructions.
-    `acc_queues` are the planned access queues for registers.
-    `hw_info` is the processor information.
-    `util_tbl` is the utilization table.
-    `issue_rec` is the issue record.
-
+    :param program: program to run whose instructions
+    :param acc_queues: planned access queues for registers
+    :param hw_info: processor information
+    :param util_tbl: utilization table
+    :param issue_rec: issue record
     """
     old_util = util_tbl[-1] if util_tbl else BagValDict()
     cp_util = copy.deepcopy(old_util)
@@ -756,14 +708,12 @@ def _stall_unit(
 ) -> None:
     """Mark instructions in the given unit as stalled as needed.
 
-    `unit_locks` are the unit lock information.
-    `trans_util` is the unit utilization transition information of the
-                 current and previous clock pulses.
-    `program` is the master instruction list.
-    `acc_queues` are the planned access queues for registers.
-    `reqs_to_clear` are the requests to be cleared from the access
-                    queues.
-
+    :param unit_locks: unit lock information
+    :param trans_util: unit utilization transition information of the
+                       current and previous clock pulses
+    :param program: master instruction list
+    :param acc_queues: planned access queues for registers
+    :param reqs_to_clear: requests to be cleared from the access queues
     """
     for instr in trans_util.new_util:
         instr.stalled = (
@@ -786,11 +736,9 @@ def _update_clears(
 ) -> None:
     """Update the list of register accesses to be cleared.
 
-    `reqs_to_clear` are the requests to be cleared from the access
-                    queues.
-    `regs` are the register whose access queues will be updated.
-    `instr` is the index of the instruction to unstall.
-
+    :param reqs_to_clear: requests to be cleared from the access queues
+    :param regs: register whose access queues will be updated
+    :param instr: index of the instruction to unstall
     """
     for clr_reg in regs:
         reqs_to_clear.setdefault(clr_reg, []).append(instr)

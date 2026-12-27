@@ -37,7 +37,7 @@ Usage: processor_sim.py --processor PROCESSORFILE PROGRAMFILE
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.137.0, python 3.14.7, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -83,12 +83,12 @@ def main(
 def run(processor_file: IO[str], program_file: IO[str]) -> None:
     """Simulate the program on the given processor.
 
-    `processor_file` is the file containing the processor architecture.
-    `program_file` is the file containing the program to simulate.
     The function reads the program file and simulates its execution on
     the processor defined by the architecture provided in the given
     processor description file.
 
+    :param processor_file: file containing the processor architecture
+    :param program_file: file containing the program to simulate
     """
     with processor_file, program_file:
         ResultWriter.print_sim_res(_get_sim_res(processor_file, program_file))
@@ -96,13 +96,11 @@ def run(processor_file: IO[str], program_file: IO[str]) -> None:
 
 @frozen
 class _InstrPosition:
-    """Instruction position"""
+    """Instruction position."""
 
     def __str__(self) -> str:
-        """Return the printable string of this instruction position.
-
-        `self` is this instruction position.
-
+        """
+        :return: printable string of this instruction position
         """
         return f"{self._stalled}:{self._unit}"
 
@@ -113,7 +111,7 @@ class _InstrPosition:
 
 @frozen
 class _InstrFlight:
-    """Instruction flight"""
+    """Instruction flight."""
 
     start_time: int
 
@@ -123,8 +121,7 @@ class _InstrFlight:
 def _create_flight(instr_util: Mapping[int, _InstrPosition]) -> _InstrFlight:
     """Create an instruction flight from its utilization.
 
-    `instr_util` is the instruction utilization information.
-
+    :param instr_util: instruction utilization information
     """
     start_time = min(instr_util.keys())
     time_span = len(instr_util)
@@ -139,15 +136,13 @@ def _create_flight(instr_util: Mapping[int, _InstrPosition]) -> _InstrFlight:
 
 
 class ResultWriter:
-    """Simulation result writer"""
+    """Simulation result writer."""
 
     @classmethod
     def print_sim_res(cls, sim_res: Collection[Collection[Any]]) -> None:
         """Print the simulation result.
 
-        `cls` is the writer class.
-        `sim_res` is the simulation result to print.
-
+        :param sim_res: simulation result to print
         """
         cls._print_tbl_hdr(sim_res)
         cls._print_tbl_data(enumerate(sim_res, 1))
@@ -156,8 +151,7 @@ class ResultWriter:
     def _get_last_tick(sim_res: Iterable[Sized]) -> int:
         """Calculate the last clock cycle in the simulation.
 
-        `sim_res` is the simulation result.
-
+        :param sim_res: simulation result
         """
         return max(map(len, sim_res), default=0)
 
@@ -165,11 +159,10 @@ class ResultWriter:
     def _get_ticks(cls, sim_res: Iterable[Sized]) -> range:
         """Retrieve the clock cycles.
 
-        `cls` is the writer class.
-        `sim_res` is the simulation result.
         The method calculates the clock cycles necessary to run the
         whole simulation and returns an iterator over them.
 
+        :param sim_res: simulation result
         """
         return range(1, cls._get_last_tick(sim_res) + 1)
 
@@ -177,10 +170,8 @@ class ResultWriter:
     def _print_res_row(cls, row_key: Any, res_row: Iterable[Any]) -> None:
         """Print the given simulation row.
 
-        `cls` is the writer class.
-        `row_key` is the row key.
-        `res_row` is the simulation row.
-
+        :param row_key: row key
+        :param res_row: simulation row
         """
         cls._writer.writerow(more_itertools.prepend(row_key, res_row))
 
@@ -188,9 +179,7 @@ class ResultWriter:
     def _print_tbl_data(cls, sim_res: Iterable[Iterable[Any]]) -> None:
         """Print the simulation table rows.
 
-        `cls` is the writer class.
-        `sim_res` is the simulation result.
-
+        :param sim_res: simulation result
         """
         for row_idx, fields in sim_res:
             cls._print_res_row("I" + str(row_idx), fields)
@@ -199,9 +188,7 @@ class ResultWriter:
     def _print_tbl_hdr(cls, sim_res: Iterable[Sized]) -> None:
         """Print the simulation table header.
 
-        `cls` is the writer class.
-        `sim_res` is the simulation result.
-
+        :param sim_res: simulation result
         """
         cls._print_res_row("", cls._get_ticks(sim_res))
 
@@ -213,9 +200,8 @@ def _cui_to_flights(
 ) -> map[_InstrFlight]:
     """Convert a CxUxI utilization map to instruction flights.
 
-    `cxuxi` is the ClockxUnitxInstruction utilization map to convert.
-    `instructions` are the total number of instructions.
-
+    :param cxuxi: ClockxUnitxInstruction utilization map to convert
+    :param instructions: total number of instructions
     """
     return _icu_to_flights(_cui_to_icu(cxuxi, instructions))
 
@@ -225,9 +211,8 @@ def _cui_to_icu(
 ) -> list[dict[int, _InstrPosition]]:
     """Convert a CxUxI utilization map to IxCxU format.
 
-    `cxuxi` is the ClockxUnitxInstruction utilization map to convert.
-    `instructions` are the total number of instructions.
-
+    :param cxuxi: ClockxUnitxInstruction utilization map to convert
+    :param instructions: total number of instructions
     """
     ixcxu: list[dict[int, _InstrPosition]] = list(
         more_itertools.repeatfunc(dict, instructions)
@@ -246,10 +231,9 @@ def _fill_cp_util(
 ) -> None:
     """Fill the given clock utilization into the IxCxU map.
 
-    `clock_pulse` is the clock pulse.
-    `cp_util` is the clock pulse utilization information.
-    `ixcxu` is the InstructionxClockxUnit utilization map to fill.
-
+    :param clock_pulse: clock pulse
+    :param cp_util: clock pulse utilization information
+    :param ixcxu: InstructionxClockxUnit utilization map to fill
     """
     for unit, instr_lst in cp_util:
         for instr in instr_lst:
@@ -261,8 +245,7 @@ def _fill_cp_util(
 def _get_flight_row(flight: _InstrFlight) -> list[str]:
     """Convert the given flight to a row.
 
-    `flight` is the flight to convert.
-
+    :param flight: flight to convert
     """
     return [
         *(itertools.repeat("", flight.start_time)),
@@ -275,12 +258,12 @@ def _get_sim_res(
 ) -> list[list[str]]:
     """Calculate the simulation result table.
 
-    `processor_file` is the file containing the processor architecture.
-    `program_file` is the file containing the program to simulate.
     The function reads the program file and simulates its execution on
     the processor defined by the architecture provided in the given
     processor description file.
 
+    :param processor_file: file containing the processor architecture
+    :param program_file: file containing the program to simulate
     """
     proc_desc = hw_loading.read_processor(processor_file)
     prog = program_utils.read_program(program_file)
@@ -296,9 +279,8 @@ def _get_sim_rows(
 ) -> list[list[str]]:
     """Calculate the simulation rows.
 
-    `sim_res` is the simulation result.
-    `instructions` are the total number of instructions.
-
+    :param sim_res: simulation result
+    :param instructions: total number of instructions
     """
     flights = _cui_to_flights(sim_res, instructions)
     return [_get_flight_row(flight) for flight in flights]
@@ -309,8 +291,7 @@ def _icu_to_flights(
 ) -> map[_InstrFlight]:
     """Convert a IxCxU utilization map to instruction flights.
 
-    `ixcxu` is the InstructionxClockxUnit utilization map to convert.
-
+    :param ixcxu: InstructionxClockxUnit utilization map to convert
     """
     return map(_create_flight, ixcxu)
 

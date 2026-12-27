@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.133.0, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -54,14 +54,10 @@ from str_utils import ICaseString
 
 
 class TestDupInstr:
-    """Test case for loading duplicate instructions"""
+    """Test case for loading duplicate instructions."""
 
     def test_two_instructions_with_same_name_raise_DupElemError(self):
-        """Test loading two instructions with the same name.
-
-        `self` is this test case.
-
-        """
+        """Test loading two instructions with the same name."""
         with raises(processor_utils.exception.DupElemError) as ex_chk:
             read_isa_file(
                 "twoInstructionsWithSameNameAndCase.yaml", [ICaseString("ALU")]
@@ -77,16 +73,14 @@ class TestDupInstr:
 
 
 class TestIsa:
-    """Test case for loading instruction sets"""
+    """Test case for loading instruction sets."""
 
     def test_isa_with_capability_in_case_different_from_capabilities_list(
         self, caplog
     ):
         """Test loading an ISA with a capability in a different case.
 
-        `self` is this test case.
-        `caplog` is the log capture fixture.
-
+        :param caplog: log capture fixture
         """
         caplog.set_level(logging.WARNING)
         assert processor_utils.load_isa(
@@ -95,11 +89,7 @@ class TestIsa:
         test_utils.chk_warnings(["alu", "ALU"], caplog.records)
 
     def test_isa_with_unsupported_capabilitiy_raises_UndefElemError(self):
-        """Test loading an instruction set with an unknown capability.
-
-        `self` is this test case.
-
-        """
+        """Test loading an ISA with an unknown capability."""
         with raises(errors.UndefElemError) as ex_chk:
             read_isa_file("singleInstructionISA.yaml", [ICaseString("MEM")])
         chk_error([ValInStrCheck(ex_chk.value.element, "ALU")], ex_chk.value)
@@ -116,11 +106,9 @@ class TestIsa:
     def test_load_isa(self, in_file, supported_caps, exp_isa):
         """Test loading an instruction set.
 
-        `self` is this test case.
-        `in_file` is the instruction set file.
-        `supported_caps` are the supported hardware capabilities.
-        `exp_isa` is the expected instruction set.
-
+        :param in_file: instruction set file
+        :param supported_caps: supported hardware capabilities
+        :param exp_isa: expected instruction set
         """
         assert (
             read_isa_file(in_file, map(ICaseString, supported_caps)) == exp_isa

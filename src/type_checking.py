@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.137.0, python 3.14.7, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -51,10 +51,10 @@ _T = typing.TypeVar("_T")
 def attrs_init(attrs_obj: Any, *attr_vals: object) -> None:
     """Initialize the attributes of an object.
 
-    `attrs_obj` is an attrs-defined object.
-    `attr_vals` are the desired values of the object attributes.
     Pylance can't detect __attrs_init__ as an injected method.
 
+    :param attrs_obj: attrs-defined object
+    :param attr_vals: desired values of the object attributes
     """
     attrs_obj.__attrs_init__(*attr_vals)
 
@@ -62,12 +62,12 @@ def attrs_init(attrs_obj: Any, *attr_vals: object) -> None:
 def map_ex(seq: Any, map_func: Any, _: type[_T]) -> map[_T]:
     """Map an iterable using a mapping function.
 
-    `seq` is the iterable to map.
-    `map_func` is the mapping function.
-    `_` is the type of elements in the resulting mapped generator.
     I'm casting to map[_T] due to a missing explicit type hint for the
     return type of the fastcore.basics.map_ex function.
 
+    :param seq: iterable to map
+    :param map_func: mapping function
+    :param _: type of elements in the resulting mapped generator
     """
     return typing.cast(
         "map[_T]", fastcore.basics.map_ex(seq, map_func, gen=True)

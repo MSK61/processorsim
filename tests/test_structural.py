@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -55,14 +55,10 @@ from sim_services.sim_defs import StallState
 
 
 class TestMemUtil:
-    """Test case for memory utilization"""
+    """Test case for memory utilization."""
 
     def test_mem_util_in_earlier_inputs_affects_later_ones(self):
-        """Test propagation of memory utilization among inputs.
-
-        `self` is this test case.
-
-        """
+        """Test propagation of memory utilization among inputs."""
         full_sys_unit = UnitModel(
             "full system", 2, {"ALU": True}, LockInfo(True, True)
         )
@@ -73,14 +69,10 @@ class TestMemUtil:
 
 
 class TestStructural:
-    """Test case for structural hazards"""
+    """Test case for structural hazards."""
 
     def test_mem_ACL_is_correctly_matched_against_instructions(self):
-        """Test comparing memory ACL against instructions.
-
-        `self` is this test case.
-
-        """
+        """Test comparing memory ACL against instructions."""
         assert simulate(
             [HwInstruction([], out_reg, "ALU") for out_reg in ["R1", "R2"]],
             HwSpec(
@@ -114,7 +106,7 @@ class TestStructural:
 
 @frozen
 class _TestExpResults:
-    """Structural test expected results"""
+    """Structural test expected results."""
 
     cp1_util_size: object
 
@@ -123,7 +115,7 @@ class _TestExpResults:
 
 @frozen
 class _TestInParams:
-    """Structural test input parameters"""
+    """Structural test input parameters."""
 
     width: object
 
@@ -182,16 +174,14 @@ _STRUCT_CASES = [
 
 
 class TestHazards:
-    """Test case for structural hazards"""
+    """Test case for structural hazards."""
 
     @pytest.mark.parametrize("in_params, exp_results", _STRUCT_CASES)
     def test_hazard(self, in_params, exp_results):
         """Test detecting structural hazards.
 
-        `self` is this test case.
-        `in_params` are the test input parameters.
-        `exp_results` are the test expected results.
-
+        :param in_params: test input parameters
+        :param exp_results: test expected results
         """
         in_unit = UnitModel(
             "input",

@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -52,15 +52,14 @@ import container_utils
 def _sorted_uniq(elems: collections.abc.Iterable[Any]) -> tuple[Any, ...]:
     """Sort the elements after filtering out duplicates.
 
-    `elems` are the elements to filter and sort.
-
+    :param elems: elements to filter and sort
     """
     return container_utils.sorted_tuple(frozenset(elems))
 
 
 @frozen(repr=False)
 class _InstrBase(abc.ABC):
-    """Instruction base class"""
+    """Instruction base class."""
 
     sources: tuple[object, ...] = attr.field(converter=_sorted_uniq)
 
@@ -69,14 +68,14 @@ class _InstrBase(abc.ABC):
 
 @frozen
 class HwInstruction(_InstrBase):
-    """Hardware instruction"""
+    """Hardware instruction."""
 
     categ: str
 
 
 @frozen
 class ProgInstruction(_InstrBase):
-    """Program instruction"""
+    """Program instruction."""
 
     name: str
 

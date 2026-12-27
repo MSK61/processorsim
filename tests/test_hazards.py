@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -53,7 +53,7 @@ from sim_services.sim_defs import StallState
 
 
 class TestDataHazards:
-    """Test case for data hazards"""
+    """Test case for data hazards."""
 
     @pytest.mark.parametrize(
         "instr_regs",
@@ -66,9 +66,7 @@ class TestDataHazards:
     def test_hazard(self, instr_regs):
         """Test detecting data hazards.
 
-        `self` is this test case.
-        `instr_regs` are the registers accessed by each instruction.
-
+        :param instr_regs: registers accessed by each instruction
         """
         full_sys_unit = UnitModel(
             TEST_DIR, 2, {"ALU": False}, LockInfo(True, True)
@@ -82,16 +80,12 @@ class TestDataHazards:
 
 
 class TestInstrOffer:
-    """Test case for offering instructions to units"""
+    """Test case for offering instructions to units."""
 
     def test_all_candidate_instructions_are_offered_to_the_destinaton_unit(
         self,
     ):
-        """Test candidate instructions aren't shortlisted.
-
-        `self` is this test case.
-
-        """
+        """Test candidate instructions aren't shortlisted."""
         in_unit = UnitModel(
             "input",
             3,
@@ -127,14 +121,10 @@ class TestInstrOffer:
 
 
 class TestMemAccess:
-    """Test case for instructions with memory access"""
+    """Test case for instructions with memory access."""
 
     def test_only_mem_access_instructions_are_checked(self):
-        """Test always allowing instructions without memory access.
-
-        `self` is this test case.
-
-        """
+        """Test always allowing instructions without memory access."""
         in_unit = UnitModel(
             "input",
             2,
@@ -157,14 +147,10 @@ class TestMemAccess:
 
 
 class TestRar:
-    """Test case for RAR hazards"""
+    """Test case for RAR hazards."""
 
     def test_hazard(self):
-        """Test detecting RAR hazards.
-
-        `self` is this test case.
-
-        """
+        """Test detecting RAR hazards."""
         full_sys_unit = UnitModel(
             TEST_DIR, 2, {"ALU": False}, LockInfo(True, True)
         )
@@ -178,14 +164,10 @@ class TestRar:
 
 
 class TestRaw:
-    """Test case for RAW hazards"""
+    """Test case for RAW hazards."""
 
     def test_RLock_in_unit_before_WLock(self):
-        """Test detecting RAW hazards with read locks in earlier units.
-
-        `self` is this test case.
-
-        """
+        """Test hazard detection with read locks in earlier units."""
         in_unit, mid, out_unit = (
             UnitModel(name, 1, {"ALU": False}, LockInfo(rd_lock, wr_lock))
             for name, rd_lock, wr_lock in [
@@ -218,14 +200,10 @@ class TestRaw:
 
 
 class TestUnifiedMem:
-    """Test case for the unified memory architecture"""
+    """Test case for the unified memory architecture."""
 
     def test_hazard(self):
-        """Test structural hazards in a unified memory architecture.
-
-        `self` is this test case.
-
-        """
+        """Test structural hazards in a unified memory architecture."""
         in_unit = UnitModel(
             "input",
             1,
@@ -251,14 +229,10 @@ class TestUnifiedMem:
 
 
 class TestWar:
-    """Test case for WAR hazards"""
+    """Test case for WAR hazards."""
 
     def test_write_registers_are_not_checked_in_units_without_write_lock(self):
-        """Test opportune write register access check.
-
-        `self` is this test case.
-
-        """
+        """Test opportune write register access check."""
         in_unit = UnitModel("input", 1, {"ALU": False}, LockInfo(False, False))
         out_unit = FuncUnit(
             UnitModel("output", 1, {"ALU": False}, LockInfo(True, True)),

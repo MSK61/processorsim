@@ -32,7 +32,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.132.1, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -51,13 +51,13 @@ from .units import UNIT_WIDTH_KEY
 def split_nodes(graph: DiGraph) -> dict[Any, object]:
     """Split nodes in the given graph as necessary.
 
-    `graph` is the graph containing nodes.
     The function splits nodes having multiple links on one side and a
     non-capping link on the other. A link on one side is capping if it's
     the only link on this side.
-    The function returns a dictionary mapping each unit to its output
-    twin(if one was created) or itself if it wasn't split.
 
+    :param graph: graph containing nodes
+    :return: a dictionary mapping each unit to its output twin(if one
+             was created) or itself if it wasn't split
     """
     in_degrees = tuple(graph.in_degree)
     return {
@@ -75,10 +75,9 @@ def split_nodes(graph: DiGraph) -> dict[Any, object]:
 def _mov_out_link(graph: Graph, link: Sequence[Any], new_node: Any) -> None:
     """Move an outgoing link from an old node to a new one.
 
-    `graph` is the graph containing the nodes.
-    `link` is the outgoing link to move.
-    `new_node` is the node to move the outgoing link to.
-
+    :param graph: graph containing the nodes
+    :param link: outgoing link to move
+    :param new_node: node to move the outgoing link to
     """
     graph.add_edge(new_node, link[1])
     graph.remove_edge(*link)
@@ -91,10 +90,9 @@ def _mov_out_links(
 ) -> None:
     """Move outgoing links from an old node to a new one.
 
-    `graph` is the graph containing the nodes.
-    `out_links` are the outgoing links to move.
-    `new_node` is the node to move the outgoing links to.
-
+    :param graph: graph containing the nodes
+    :param out_links: outgoing links to move
+    :param new_node: node to move the outgoing links to
     """
     for cur_link in out_links:
         _mov_out_link(graph, cur_link, new_node)
@@ -103,11 +101,10 @@ def _mov_out_links(
 def _split_node(graph: DiGraph, old_node: Any, new_node: Any) -> Any:
     """Split a node into old and new ones.
 
-    `graph` is the graph containing the node to be split.
-    `old_node` is the existing node.
-    `new_node` is the node added after splitting.
-    The function returns the new node.
-
+    :param graph: graph containing the node to be split
+    :param old_node: existing node
+    :param new_node: node added after splitting
+    :return: new node
     """
     graph.add_node(
         new_node, **{UNIT_WIDTH_KEY: graph.nodes[old_node][UNIT_WIDTH_KEY]}

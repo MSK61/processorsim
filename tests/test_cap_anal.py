@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.132.1, python 3.14.6, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -47,14 +47,10 @@ import processor_utils.cap_anal_utils
 
 
 class TestSplit:
-    """Test case for splitting capability graphs"""
+    """Test case for splitting capability graphs."""
 
     def test_new_unit_is_larger_than_the_original_by_the_graph_size(self):
-        """Test splitting a graph.
-
-        `self` is this test case.
-
-        """
+        """Test splitting a graph."""
         graph = networkx.DiGraph({0: [2, 3], 1: [4, 5]})
 
         for in_node in [0, 1]:

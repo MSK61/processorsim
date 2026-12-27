@@ -33,7 +33,7 @@
 #
 # author:       Mohammed El-Afifi (ME)
 #
-# environment:  Visual Studio Code 1.143.1, python 3.14.8, Fedora
+# environment:  Visual Studio Code 1.151.1, python 3.14.11, Fedora
 #               release 44 (Forty Four)
 #
 # notes:        This is a private program.
@@ -67,7 +67,7 @@ _DIFF_LOCK_UNITS = [
 
 
 class TestBlocking:
-    """Test case for detecting blocked inputs"""
+    """Test case for detecting blocked inputs."""
 
     @mark.parametrize(
         "in_file, isolated_input",
@@ -81,13 +81,12 @@ class TestBlocking:
     ):
         """Test an input port with only incompatible out links.
 
-        `self` is this test case.
-        `in_file` is the processor description file.
-        `isolated_input` is the input unit that gets isolated during
-                         optimization.
         An incompatible link is a link connecting an input port to a
         successor unit with no capabilities in common.
 
+        :param in_file: processor description file
+        :param isolated_input: input unit that gets isolated during
+                               optimization
         """
         with raises(exception.DeadInputError) as ex_chk:
             read_proc_file("blocking", in_file)
@@ -97,7 +96,7 @@ class TestBlocking:
 
 
 class TestLoop:
-    """Test case for loading processors with loops"""
+    """Test case for loading processors with loops."""
 
     @mark.parametrize(
         "in_file",
@@ -110,16 +109,14 @@ class TestLoop:
     def test_loop_raises_NetworkXUnfeasible(self, in_file):
         """Test loading a processor with a loop.
 
-        `self` is this test case.
-        `in_file` is the processor description file.
-
+        :param in_file: processor description file
         """
         with raises(networkx.NetworkXUnfeasible):
             read_proc_file("loops", in_file)
 
 
 class TestNoLock:
-    """Test case for checking paths without locks"""
+    """Test case for checking paths without locks."""
 
     @mark.parametrize(
         "units, data_path",
@@ -156,26 +153,22 @@ class TestNoLock:
     def test_path_with_no_locks_raises_PathLockError(self, units, data_path):
         """Test loading a processor with no locks in paths.
 
-        `self` is this test case.
-        `units` are the processor units.
-        `data_path` is the data path between units.
-
+        :param units: processor units
+        :param data_path: data path between units
         """
         with raises(PathLockError):
             load_proc_desc({"units": units, "dataPath": data_path})
 
 
 class TestPerCap:
-    """Test case for checking multiple locks per capability"""
+    """Test case for checking multiple locks per capability."""
 
     def test_paths_with_multiple_locks_are_only_detected_per_capability(self):
         """Test detecting multi-lock paths per capability.
 
-        `self` is this test case.
         The method asserts that multiple locks across a path with
         different capabilities don't raise an exception as long as
         single-capability paths don't have multiple locks.
-
         """
         load_proc_desc(
             {
@@ -218,14 +211,10 @@ class TestPerCap:
 
 
 class TestWidth:
-    """Test case for checking data path width"""
+    """Test case for checking data path width."""
 
     def test_unconsumed_capabilitiy_raises_BlockedCapError(self):
-        """Test an input with a capability not consumed at all.
-
-        `self` is this test case.
-
-        """
+        """Test an input with a capability not consumed at all."""
         with raises(exception.BlockedCapError) as ex_chk:
             read_proc_file("widths", "inputPortWithUnconsumedCapability.yaml")
         chk_params = [
@@ -243,7 +232,7 @@ class TestWidth:
 
 @frozen
 class _IoProcessor:
-    """Single input, single output processor"""
+    """Single input, single output processor."""
 
     in_unit: object
 
@@ -254,7 +243,7 @@ class _IoProcessor:
 
 @frozen
 class _LockTestData:
-    """Lock test data"""
+    """Lock test data."""
 
     prop_name: object
 
@@ -263,7 +252,7 @@ class _LockTestData:
 
 @frozen
 class _TestExpResults:
-    """Multi-lock test expected results"""
+    """Multi-lock test expected results."""
 
     in_unit: object
 
@@ -271,7 +260,7 @@ class _TestExpResults:
 
 
 class TestMultiLock:
-    """Test case for checking multiple locks along a path"""
+    """Test case for checking multiple locks along a path."""
 
     @mark.parametrize(
         "in_proc_desc, lock_data, exp_proc_desc",
@@ -293,11 +282,9 @@ class TestMultiLock:
     ):
         """Test loading a processor with multiple locks in paths.
 
-        `self` is this test case.
-        `in_proc_desc` is the input processor description.
-        `lock_data` is the lock test data.
-        `exp_proc_desc` is the expected processor description.
-
+        :param in_proc_desc: input processor description
+        :param lock_data: lock test data
+        :param exp_proc_desc: expected processor description
         """
         with raises(PathLockError) as ex_chk:
             load_proc_desc(
@@ -327,9 +314,8 @@ class TestMultiLock:
 def _get_test_units(proc_desc, lock_prop):
     """Create test units.
 
-    `proc_desc` is the processor description.
-    `lock_prop` is the name of the lock property to set.
-
+    :param proc_desc: processor description
+    :param lock_prop: name of the lock property to set
     """
     return [
         {
