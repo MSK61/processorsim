@@ -38,6 +38,15 @@ To run tests, run the following command(inside the local repo directory).
 Make sure to set the environment variable `yamlfmtDir` appropriately.
 
 
+## Documentation
+
+To build the sphinx documentation project, run the following command(inside the local repo directory).
+
+```bash
+  modRootDir=$PWD uv run --locked sphinx-build docs "/desired/output/directory"
+```
+
+
 ## Usage/Examples
 
 Check the [examples](examples) directory for how to use the API. [tests/test_whole.py](tests/test_whole.py) on the other hand illustrates how to use [processor_sim.py](src/processor_sim.py) as a CLI driver to simulate program executions.
