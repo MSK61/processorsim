@@ -314,7 +314,7 @@ def _chk_cap_flow(
     :param capability_info: capability information
     :param in_ports: input ports supporting the given capability
     :param out_ports: output ports of the original processor
-    :param port_name_func: port reporting name function
+    :param port_name_func: port's reporting name function
     :raises BlockedCapError: if the capability through any input port
                              can't flow with full or partial capacity
                              from this input port to the output ports
