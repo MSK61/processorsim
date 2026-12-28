@@ -69,7 +69,16 @@ def chk_terminals(
     )
 
     for out_port in new_out_ports:
-        _rm_dead_end(processor, out_port, orig_port_info.in_ports)
+        # an in-port turned in-out port
+        if out_port in orig_port_info.in_ports:
+            raise DeadInputError(
+                "No feasible path found from input port "
+                f"${DeadInputError.PORT_KEY} to any output ports",
+                out_port,
+            )
+
+        warning("Dead end detected at unit %s, removing...", out_port)
+        processor.remove_node(out_port)
 
 
 def clean_struct(processor: DiGraph) -> None:
@@ -85,7 +94,19 @@ def clean_struct(processor: DiGraph) -> None:
 
     for unit in hw_units:
         if processor.in_degree(unit):  # Skip in-ports.
-            _clean_unit(processor, unit)
+            unit_caps = frozenset(
+                _get_caps(processor.nodes[unit][UNIT_ROLES_KEY])
+            )
+            pred_caps = map(
+                lambda edge: _chk_edge(processor, edge, unit_caps),
+                tuple(processor.in_edges(unit)),
+            )
+            unit_caps = frozenset().union(*pred_caps)
+            processor.nodes[unit][UNIT_ROLES_KEY] = [
+                role
+                for role in processor.nodes[unit][UNIT_ROLES_KEY]
+                if role[ROLE_NAME_KEY] in unit_caps
+            ]
 
 
 def rm_empty_units(processor: Graph) -> None:
@@ -99,7 +120,8 @@ def rm_empty_units(processor: Graph) -> None:
 
     for unit, roles in unit_entries:
         if not roles:
-            _rm_empty_unit(processor, unit)
+            warning("No capabilities defined for unit %s, removing...", unit)
+            processor.remove_node(unit)
 
 
 def _chk_edge(
@@ -119,33 +141,14 @@ def _chk_edge(
     )
 
     if not common_caps:
-        _rm_dummy_edge(processor, edge)
+        warning(
+            "Units %s and %s have no capabilities in common, removing "
+            "connecting edge...",
+            *edge,
+        )
+        processor.remove_edge(*edge)
 
     return common_caps
-
-
-def _clean_unit(processor: DiGraph, unit: object) -> None:
-    """Clean the given unit properties.
-
-    The function restricts the capabilities of the given unit to only
-    those supported by its predecessors. It also removes incoming edges
-    coming from a predecessor unit having no capabilities in common with
-    the given unit.
-
-    :param processor: processor containing the unit
-    :param unit: unit to clean whose properties
-    """
-    unit_caps = frozenset(_get_caps(processor.nodes[unit][UNIT_ROLES_KEY]))
-    pred_caps = map(
-        lambda edge: _chk_edge(processor, edge, unit_caps),
-        tuple(processor.in_edges(unit)),
-    )
-    unit_caps = frozenset().union(*pred_caps)
-    processor.nodes[unit][UNIT_ROLES_KEY] = [
-        role
-        for role in processor.nodes[unit][UNIT_ROLES_KEY]
-        if role[ROLE_NAME_KEY] in unit_caps
-    ]
 
 
 def _get_caps(roles: abc.Iterable[abc.Mapping[object, object]]) -> map[object]:
@@ -155,50 +158,3 @@ def _get_caps(roles: abc.Iterable[abc.Mapping[object, object]]) -> map[object]:
     :return: capabilities corresponding to the given roles
     """
     return map(operator.itemgetter(ROLE_NAME_KEY), roles)
-
-
-def _rm_dead_end(
-    processor: Graph, dead_end: object, in_ports: abc.Container[object]
-) -> None:
-    """Remove a dead end from the given processor.
-
-    A dead end is a port that looks like an output port after
-    optimization actions have cut it off real output ports.
-
-    :param processor: processor to remove the dead end from
-    :param dead_end: dead end to remove
-    :param in_ports: processor's original input ports
-    """
-    if dead_end in in_ports:  # an in-port turned in-out port
-        raise DeadInputError(
-            "No feasible path found from input port "
-            f"${DeadInputError.PORT_KEY} to any output ports",
-            dead_end,
-        )
-
-    warning("Dead end detected at unit %s, removing...", dead_end)
-    processor.remove_node(dead_end)
-
-
-def _rm_dummy_edge(processor: Graph, edge: abc.Collection[object]) -> None:
-    """Remove an edge from the given processor.
-
-    :param processor: processor to remove the edge from
-    :param edge: edge to remove
-    """
-    warning(
-        "Units %s and %s have no capabilities in common, removing connecting "
-        "edge...",
-        *edge,
-    )
-    processor.remove_edge(*edge)
-
-
-def _rm_empty_unit(processor: Graph, unit: object) -> None:
-    """Remove a unit from the given processor.
-
-    :param processor: processor to remove the unit from
-    :param unit: unit to remove
-    """
-    warning("No capabilities defined for unit %s, removing...", unit)
-    processor.remove_node(unit)

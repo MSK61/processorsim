@@ -39,11 +39,11 @@
 #
 ############################################################
 
-import collections.abc
-from collections.abc import Sequence
+from collections import abc
 from typing import Any
 
-from networkx import DiGraph, Graph
+import networkx
+from networkx import DiGraph
 
 from .units import UNIT_WIDTH_KEY
 
@@ -72,20 +72,9 @@ def split_nodes(graph: DiGraph) -> dict[Any, object]:
     }
 
 
-def _mov_out_link(graph: Graph, link: Sequence[Any], new_node: Any) -> None:
-    """Move an outgoing link from an old node to a new one.
-
-    :param graph: graph containing the nodes
-    :param link: outgoing link to move
-    :param new_node: node to move the outgoing link to
-    """
-    graph.add_edge(new_node, link[1])
-    graph.remove_edge(*link)
-
-
 def _mov_out_links(
-    graph: Graph,
-    out_links: collections.abc.Iterable[Sequence[Any]],
+    graph: networkx.Graph,
+    out_links: abc.Iterable[abc.Sequence[Any]],
     new_node: Any,
 ) -> None:
     """Move outgoing links from an old node to a new one.
@@ -95,7 +84,8 @@ def _mov_out_links(
     :param new_node: node to move the outgoing links to
     """
     for cur_link in out_links:
-        _mov_out_link(graph, cur_link, new_node)
+        graph.add_edge(new_node, cur_link[1])
+        graph.remove_edge(*cur_link)
 
 
 def _split_node(graph: DiGraph, old_node: Any, new_node: Any) -> Any:

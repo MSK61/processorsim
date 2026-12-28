@@ -39,19 +39,13 @@
 #
 ############################################################
 
+import collections.abc
 import itertools
 import operator
 import os
 import sys
 import typing
-from collections.abc import (
-    Collection,
-    Generator,
-    Iterable,
-    Mapping,
-    MutableSequence,
-    Sequence,
-)
+from collections.abc import Collection, Generator, Iterable, Mapping, Sequence
 from itertools import chain
 from logging import warning
 from typing import Any
@@ -157,46 +151,10 @@ def _add_instr(
     return _get_cap_name(cap, cap_registry)
 
 
-def _add_new_role(
-    unit: object,
-    role: Mapping[object, str],
-    roles_list: MutableSequence[object],
-    unit_cap_reg: SelfIndexSet[ICaseString],
-    global_cap_reg: IndexedSet[_CapabilityInfo],
-) -> None:
-    """Add a new role to the given list and registry.
-
-    :param unit: unit to add the role to
-    :param role: role to add
-    :param roles_list: list of roles in a unit
-    :param unit_cap_reg: store of previously added capabilities in the
-                         unit whose roles list is given
-    :param global_cap_reg: store of added capabilities across all units
-                           so far
-    """
-    cap = ICaseString(role[ROLE_NAME_KEY])
-    std_cap = container_utils.get_from_set(
-        global_cap_reg, _CapabilityInfo(cap, unit)
-    )
-
-    if std_cap.name.raw_str != role[ROLE_NAME_KEY]:
-        warning(
-            "Capability %s in unit %s previously defined as %s in unit %s, "
-            "using original definition...",
-            role[ROLE_NAME_KEY],
-            unit,
-            std_cap.name,
-            std_cap.unit,
-        )
-
-    roles_list.append({**role, ROLE_NAME_KEY: std_cap.name.raw_str})
-    unit_cap_reg.add(cap)
-
-
 def _add_role(
     unit: object,
     role: Mapping[object, str],
-    roles_list: MutableSequence[object],
+    roles_list: collections.abc.MutableSequence[object],
     unit_cap_reg: SelfIndexSet[ICaseString],
     global_cap_reg: IndexedSet[_CapabilityInfo],
 ) -> None:
@@ -221,7 +179,22 @@ def _add_role(
             unit,
         )
     else:
-        _add_new_role(unit, role, roles_list, unit_cap_reg, global_cap_reg)
+        std_cap = container_utils.get_from_set(
+            global_cap_reg, _CapabilityInfo(cap, unit)
+        )
+
+        if std_cap.name.raw_str != role[ROLE_NAME_KEY]:
+            warning(
+                "Capability %s in unit %s previously defined as %s in unit %s, "
+                "using original definition...",
+                role[ROLE_NAME_KEY],
+                unit,
+                std_cap.name,
+                std_cap.unit,
+            )
+
+        roles_list.append({**role, ROLE_NAME_KEY: std_cap.name.raw_str})
+        unit_cap_reg.add(cap)
 
 
 def _add_src_path() -> None:

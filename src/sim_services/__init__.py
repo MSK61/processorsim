@@ -41,28 +41,23 @@
 
 import collections.abc
 import copy
+import functools
 import typing
 from collections import defaultdict
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
+from collections.abc import Iterable, Mapping, MutableSequence, Sequence
 from itertools import chain
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
+import attr
 import more_itertools
-from attr import field, frozen, mutable
+from attr import field, mutable
 from fastcore import basics
 
 import errors
 import processor_utils.units
 from container_utils import BagValDict
 from processor_utils import ProcessorDesc
-from processor_utils.units import LockInfo, UnitModel
+from processor_utils.units import UnitModel
 from program_defs import HwInstruction
 from reg_access import AccessType, RegAccessQueue, RegAccQBuilder
 
@@ -70,13 +65,11 @@ from . import _instr_sinks, _utils
 from ._instr_sinks import IInstrSink
 from .sim_defs import InstrState, StallState
 
-_KT = TypeVar("_KT")
 # By all means _ObjT and _T definitions below are equivalent, however
 # _ObjT is needed for generic functions in whose signatures the type
 # variable only appears once otherwise pylance issues a warning/error.
 _ObjT = TypeVar("_ObjT", bound=object)
 _T = TypeVar("_T")
-_VT = TypeVar("_VT")
 
 
 @errors.EXCEPTION
@@ -99,7 +92,7 @@ class StallError(errors.SimErrorBase):
     STATE_KEY: typing.Final = "state"  # parameter key in message format
 
 
-@frozen
+@attr.frozen
 class HwSpec:
     """Hardware specification."""
 
@@ -109,7 +102,7 @@ class HwSpec:
 
     # Casting to typing.Any because pylance can't detect default as a
     # member of attr.field.
-    @typing.cast(Any, name_unit_map).default
+    @cast(Any, name_unit_map).default
     def _(self) -> dict[str, UnitModel]:
         """Build the name-to-unit mapping."""
         models = chain(
@@ -141,7 +134,21 @@ def simulate(
     prog_len = len(program)
 
     while issue_rec.entered < prog_len or issue_rec.in_flight:
-        _run_cycle(program, acc_queues, hw_info, util_tbl, issue_rec)
+        old_util = util_tbl[-1] if util_tbl else BagValDict()
+        cp_util = copy.deepcopy(old_util)
+        _fill_cp_util(hw_info.processor_desc, program, cp_util, issue_rec)
+        _chk_hazards(
+            old_util,
+            cp_util.items(),
+            hw_info.name_unit_map,
+            program,
+            acc_queues,
+        )
+        _chk_full_stall(old_util, cp_util, util_tbl)
+        issue_rec.pump_outputs(
+            _count_outputs(_get_out_ports(hw_info.processor_desc), cp_util)
+        )
+        util_tbl.append(cp_util)
 
     return util_tbl
 
@@ -185,56 +192,8 @@ class _IssueInfo:
     _exited: int = field(default=0, init=False)
 
 
-@frozen
-class _RegAvailState:
-    """Registers availability state."""
-
-    avail: object
-
-    regs: Iterable[object]
-
-
-@frozen
-class _TransitionUtil:
-    """Utilization transition of a single unit between two pulses."""
-
-    old_util: collections.abc.Collection[InstrState]
-
-    new_util: Iterable[InstrState]
-
-
-def _accept_instr(
-    issue_rec: _IssueInfo,
-    instr_categ: str,
-    input_iter: Iterator[UnitModel],
-    util_info: BagValDict[str, InstrState],
-    accept_res: _AcceptStatus,
-) -> None:
-    """Try to accept the next instruction to an input unit.
-
-    The function tries to find an appropriate unit to issue the
-    instruction to. It then updates the utilization information.
-
-    :param issue_rec: issue record
-    :param instr_categ: next instruction category
-    :param input_iter: iterator over the input processing units to
-                       select from for issuing the instruction
-    :param util_info: unit utilization information
-    :param accept_res: instruction acceptance result
-    """
-    accept_res.accepted = False
-    more_itertools.consume(
-        iter(
-            lambda: _accept_in_unit(
-                input_iter, instr_categ, accept_res, util_info, issue_rec
-            ),
-            True,
-        )
-    )
-
-
 def _accept_in_unit(
-    input_iter: Iterator[UnitModel],
+    input_iter: collections.abc.Iterator[UnitModel],
     instr_categ: str,
     accept_res: _AcceptStatus,
     util_info: BagValDict[str, InstrState],
@@ -265,21 +224,6 @@ def _accept_in_unit(
     _issue_instr(util_info[unit.name], mem_access, issue_rec, accept_res)
     accept_res.accepted = True
     return True
-
-
-def _add_access(
-    instr: HwInstruction,
-    instr_index: int,
-    builders: Mapping[object, RegAccQBuilder],
-) -> None:
-    """Append the instruction access to the given plan.
-
-    :param instr: instruction to append whose access to the access plan
-    :param instr_index: instruction index
-    :param builders: registry access plan builders
-    """
-    _add_rd_access(instr_index, builders, instr.sources)
-    _add_wr_access(instr_index, builders[instr.destination])
 
 
 def _add_rd_access(
@@ -317,7 +261,8 @@ def _build_acc_plan(
     builders: defaultdict[object, RegAccQBuilder] = defaultdict(RegAccQBuilder)
 
     for instr_index, instr in program:
-        _add_access(instr, instr_index, builders)
+        _add_rd_access(instr_index, builders, instr.sources)
+        _add_wr_access(instr_index, builders[instr.destination])
 
     return {reg: builder.create() for reg, builder in builders.items()}
 
@@ -346,31 +291,6 @@ def _calc_unstalled(instructions: Iterable[InstrState]) -> int:
     return more_itertools.quantify(
         instructions, lambda instr: instr.stalled == StallState.NO_STALL
     )
-
-
-def _chk_data_stall(
-    unit_locks: LockInfo,
-    instr_index: object,
-    instr: HwInstruction,
-    acc_queues: Mapping[object, RegAccessQueue],
-    reqs_to_clear: MutableMapping[object, MutableSequence[object]],
-) -> StallState:
-    """Check if the instruction should have a data stall.
-
-    :param unit_locks: unit lock information
-    :param instr_index: index of the instruction to check whose data
-                        stall status
-    :param instr: instruction to check whose data stall status
-    :param acc_queues: planned access queues for registers
-    :param reqs_to_clear: requests to be cleared from the access queues
-    """
-    avail_state = _regs_avail(unit_locks, instr_index, instr, acc_queues)
-
-    if not avail_state.avail:
-        return StallState.DATA
-
-    _update_clears(reqs_to_clear, avail_state.regs, instr_index)
-    return StallState.NO_STALL
 
 
 def _chk_full_stall(
@@ -413,13 +333,42 @@ def _chk_hazards(
     reqs_to_clear: dict[object, MutableSequence[object]] = {}
 
     for unit, new_unit_util in new_util:
-        _stall_unit(
-            name_unit_map[unit].lock_info,
-            _TransitionUtil(old_util[unit], new_unit_util),
-            program,
-            acc_queues,
-            reqs_to_clear,
-        )
+        for instr in new_unit_util:
+            if more_itertools.first_true(
+                old_util[unit],
+                pred=lambda old_instr: (
+                    old_instr.instr == instr.instr
+                    and old_instr.stalled != StallState.DATA
+                ),
+            ):
+                instr.stalled = StallState.STRUCTURAL
+            else:
+                avail_reg_lists: list[Iterable[object]] = []
+
+                if all(
+                    _chk_avail_regs(avail_reg_lists, acc_queues, *chk_params)
+                    for chk_params in [
+                        (
+                            name_unit_map[unit].lock_info.rd_lock,
+                            program[instr.instr].sources,
+                            [AccessType.READ, instr.instr],
+                        ),
+                        (
+                            name_unit_map[unit].lock_info.wr_lock,
+                            [program[instr.instr].destination],
+                            [AccessType.WRITE, instr.instr],
+                        ),
+                    ]
+                ):
+                    instr.stalled = StallState.NO_STALL
+
+                    for clr_reg in chain.from_iterable(avail_reg_lists):
+                        reqs_to_clear.setdefault(clr_reg, []).append(
+                            instr.instr
+                        )
+
+                else:
+                    instr.stalled = StallState.DATA
 
     items_to_clear = reqs_to_clear.items()
 
@@ -509,7 +458,11 @@ def _fill_cp_util(
         _build_cap_map(processor_utils.units.sorted_models(in_units)),
         program,
         util_info,
-        _mov_flights(dst_units, util_info),
+        functools.reduce(
+            lambda mem_busy, dst: _fill_unit(dst, util_info, mem_busy),
+            dst_units,
+            cast(object, False),
+        ),
         issue_rec,
     )
 
@@ -534,12 +487,21 @@ def _fill_inputs(
     accept_res = _AcceptStatus(mem_busy)
 
     while issue_rec.entered < prog_len and accept_res.accepted:
-        _accept_instr(
-            issue_rec,
-            program[issue_rec.entered].categ,
-            iter(cap_unit_map.get(program[issue_rec.entered].categ, [])),
-            util_info,
-            accept_res,
+        input_iter = iter(
+            cap_unit_map.get(program[issue_rec.entered].categ, [])
+        )
+        accept_res.accepted = False
+        more_itertools.consume(
+            iter(
+                lambda: _accept_in_unit(
+                    input_iter,
+                    program[issue_rec.entered].categ,
+                    accept_res,
+                    util_info,
+                    issue_rec,
+                ),
+                True,
+            )
         )
 
 
@@ -551,15 +513,14 @@ def _fill_unit(
     :param unit: destination unit to fill
     :param util_info: unit utilization information
     :param mem_busy: memory busy flag
-    :return: a flag indicating if a memory access is currently in
-             progess
+    :return: new memory busy flag
     """
     mov_res = unit.fill_unit(util_info, mem_busy)
     _clr_src_units(
         sorted(mov_res.moved, key=~(basics.Self.index_in_host), reverse=True),
         util_info,
     )
-    return mov_res.mem_used
+    return mov_res.mem_used or mem_busy
 
 
 def _get_out_ports(processor: ProcessorDesc) -> map[str]:
@@ -595,150 +556,3 @@ def _issue_instr(
 
     if mem_access:
         accept_res.mem_used = True
-
-
-def _mov_flights(
-    dst_units: Iterable[IInstrSink], util_info: BagValDict[str, InstrState]
-) -> bool:
-    """Move the instructions inside the pipeline.
-
-    :param dst_units: destination processing units
-    :param util_info: unit utilization information
-    :return: a flag indicating if a memory access is currently in
-             progess
-    """
-    mem_busy = False
-
-    for cur_dst in dst_units:
-        if _fill_unit(cur_dst, util_info, mem_busy):
-            mem_busy = True
-
-    return mem_busy
-
-
-def _regs_avail(
-    unit_locks: LockInfo,
-    instr_index: object,
-    instr: HwInstruction,
-    acc_queues: Mapping[object, RegAccessQueue],
-) -> _RegAvailState:
-    """Check if all needed registers can be accessed.
-
-    :param unit_locks: unit lock information
-    :param instr_index: index of the instruction to check whose access
-                        to registers
-    :param instr: instruction to check whose access to registers
-    :param acc_queues: planned access queues for registers
-    :return: registers availability state
-    """
-    avail_reg_lists: list[Iterable[object]] = []
-    return (
-        _RegAvailState(True, chain.from_iterable(avail_reg_lists))
-        if all(
-            _chk_avail_regs(avail_reg_lists, acc_queues, *chk_params)
-            for chk_params in [
-                (
-                    unit_locks.rd_lock,
-                    instr.sources,
-                    [AccessType.READ, instr_index],
-                ),
-                (
-                    unit_locks.wr_lock,
-                    [instr.destination],
-                    [AccessType.WRITE, instr_index],
-                ),
-            ]
-        )
-        else _RegAvailState(False, [])
-    )
-
-
-def _regs_loaded(
-    old_unit_util: Iterable[InstrState], instr: object
-) -> typing.Optional[InstrState]:
-    """Check if the registers were previously loaded.
-
-    :param old_unit_util: unit utilization information of the previous
-                          clock pulse
-    :param instr: index of the instruction whose registers are to be
-                  checked for being previously loaded
-    """
-    return more_itertools.first_true(
-        old_unit_util,
-        pred=lambda old_instr: (
-            old_instr.instr == instr and old_instr.stalled != StallState.DATA
-        ),
-    )
-
-
-def _run_cycle(
-    program: Sequence[HwInstruction],
-    acc_queues: Mapping[object, RegAccessQueue],
-    hw_info: HwSpec,
-    util_tbl: MutableSequence[BagValDict[str, InstrState]],
-    issue_rec: _IssueInfo,
-) -> None:
-    """Run a single clock cycle.
-
-    :param program: program to run whose instructions
-    :param acc_queues: planned access queues for registers
-    :param hw_info: processor information
-    :param util_tbl: utilization table
-    :param issue_rec: issue record
-    """
-    old_util = util_tbl[-1] if util_tbl else BagValDict()
-    cp_util = copy.deepcopy(old_util)
-    _fill_cp_util(hw_info.processor_desc, program, cp_util, issue_rec)
-    _chk_hazards(
-        old_util, cp_util.items(), hw_info.name_unit_map, program, acc_queues
-    )
-    _chk_full_stall(old_util, cp_util, util_tbl)
-    issue_rec.pump_outputs(
-        _count_outputs(_get_out_ports(hw_info.processor_desc), cp_util)
-    )
-    util_tbl.append(cp_util)
-
-
-def _stall_unit(
-    unit_locks: LockInfo,
-    trans_util: _TransitionUtil,
-    program: Sequence[HwInstruction],
-    acc_queues: Mapping[object, RegAccessQueue],
-    reqs_to_clear: MutableMapping[object, MutableSequence[object]],
-) -> None:
-    """Mark instructions in the given unit as stalled as needed.
-
-    :param unit_locks: unit lock information
-    :param trans_util: unit utilization transition information of the
-                       current and previous clock pulses
-    :param program: master instruction list
-    :param acc_queues: planned access queues for registers
-    :param reqs_to_clear: requests to be cleared from the access queues
-    """
-    for instr in trans_util.new_util:
-        instr.stalled = (
-            StallState.STRUCTURAL
-            if _regs_loaded(trans_util.old_util, instr.instr)
-            else _chk_data_stall(
-                unit_locks,
-                instr.instr,
-                program[instr.instr],
-                acc_queues,
-                reqs_to_clear,
-            )
-        )
-
-
-def _update_clears(
-    reqs_to_clear: MutableMapping[_KT, MutableSequence[_VT]],
-    regs: Iterable[_KT],
-    instr: _VT,
-) -> None:
-    """Update the list of register accesses to be cleared.
-
-    :param reqs_to_clear: requests to be cleared from the access queues
-    :param regs: register whose access queues will be updated
-    :param instr: index of the instruction to unstall
-    """
-    for clr_reg in regs:
-        reqs_to_clear.setdefault(clr_reg, []).append(instr)

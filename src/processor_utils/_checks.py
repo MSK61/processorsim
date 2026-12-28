@@ -43,15 +43,8 @@
 import itertools
 import typing
 from collections import abc
-from collections.abc import (
-    Callable,
-    Generator,
-    Iterable,
-    Mapping,
-    MutableMapping,
-    Sequence,
-)
-from typing import Any, TypeVar
+from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
+from typing import Any
 
 import more_itertools
 import networkx
@@ -65,9 +58,7 @@ from .exception import BlockedCapError, ComponentInfo, PathLockError
 from .units import ROLE_NAME_KEY, UNIT_ROLES_KEY, UNIT_WIDTH_KEY
 
 _OLD_NODE_KEY: typing.Final = "old_node"
-_KT = TypeVar("_KT")
-_T = TypeVar("_T")
-_VT = TypeVar("_VT")
+_T = typing.TypeVar("_T")
 
 
 def chk_caps(processor: DiGraph) -> None:
@@ -196,11 +187,19 @@ class _PathLockCalc:
         one_lock = -1
 
         for cur_succ in self._succ_lst:
-            one_lock = _update_lock(
-                one_lock,
-                path_desc.selector(self._path_locks[cur_succ]),
-                path_desc,
-            )
+            new_lock = path_desc.selector(self._path_locks[cur_succ])
+
+            if one_lock < 0:
+                one_lock = new_lock
+            elif new_lock != one_lock:
+                raise PathLockError(
+                    f"Paths passing through ${PathLockError.START_KEY} have "
+                    f"different ${PathLockError.LOCK_TYPE_KEY} locks for "
+                    f"capability ${PathLockError.CAP_KEY}.",
+                    path_desc.start,
+                    path_desc.lock_type,
+                    path_desc.capability,
+                )
 
         return one_lock
 
@@ -233,19 +232,6 @@ class _PathLockCalc:
     _start_name: object
 
     _path_locks: Mapping[object, _SatInfo]
-
-
-def _add_port_link(graph: Graph, old_port: object, new_port: object) -> None:
-    """Add a link between old and new ports.
-
-    :param graph: graph containing ports
-    :param old_port: old port
-    :param new_port: new port
-    """
-    graph.nodes[new_port][UNIT_WIDTH_KEY] += graph.nodes[old_port][
-        UNIT_WIDTH_KEY
-    ]
-    graph.add_edge(old_port, new_port)
 
 
 def _aug_out_ports(processor: Graph, out_ports: Sequence[object]) -> object:
@@ -330,13 +316,17 @@ def _chk_cap_flow(
     _dist_edge_caps(anal_graph)
 
     for cur_port in in_ports:
-        _chk_unit_flow(
-            networkx.maximum_flow_value(
-                anal_graph, unit_anal_map[cur_port], unified_out
-            ),
-            capability_info,
-            ComponentInfo(cur_port, port_name_func(cur_port)),
-        )
+        if not networkx.maximum_flow_value(
+            anal_graph, unit_anal_map[cur_port], unified_out
+        ):
+            port_name = port_name_func(cur_port)
+            raise BlockedCapError(
+                f"${BlockedCapError.CAPABILITY_KEY} blocked from "
+                f"${BlockedCapError.PORT_KEY}",
+                exception.CapPortInfo(
+                    capability_info, ComponentInfo(cur_port, port_name)
+                ),
+            )
 
 
 def _chk_cap_locks(
@@ -356,27 +346,19 @@ def _chk_cap_locks(
     path_locks: dict[object, _SatInfo] = {}
 
     for unit in post_ord:
-        _chk_path_locks(unit, processor, path_locks, capability)
+        succ_lst = tuple(processor.successors(unit))
+        sat_params = itertools.starmap(
+            _PathLockCalc(
+                processor.nodes[unit], succ_lst, capability, unit, path_locks
+            ).calc_lock,
+            [
+                (units.UNIT_RLOCK_KEY, _PathDescriptor.make_read_desc),
+                (units.UNIT_WLOCK_KEY, _PathDescriptor.make_write_desc),
+            ],
+        )
+        path_locks[unit] = _SatInfo(*sat_params)
 
     _chk_in_locks(in_ports, path_locks, capability)
-
-
-def _chk_in_lock(in_lock_info: _SatInfo, path_desc: _PathDescriptor) -> None:
-    """Check if paths from the input port don't have exactly one lock.
-
-    :param in_lock_info: input lock information
-    :param path_desc: path descriptor
-    :raises PathLockError: if the paths at the given port have no locks
-    """
-    if not path_desc.selector(in_lock_info):
-        raise PathLockError(
-            f"Found a path starting at input port ${PathLockError.START_KEY} "
-            f"with no ${PathLockError.LOCK_TYPE_KEY} locks for capability "
-            f"${PathLockError.CAP_KEY}.",
-            path_desc.start,
-            path_desc.lock_type,
-            path_desc.capability,
-        )
 
 
 def _chk_in_locks(
@@ -397,38 +379,18 @@ def _chk_in_locks(
             _PathDescriptor.make_read_desc,
             _PathDescriptor.make_write_desc,
         ]:
-            _chk_in_lock(
-                path_locks[cur_port], path_desc_fact(capability, cur_port)
-            )
+            path_desc = path_desc_fact(capability, cur_port)
 
-
-def _chk_path_locks(
-    start: object,
-    processor: DiGraph,
-    path_locks: MutableMapping[object, _SatInfo],
-    capability: object,
-) -> None:
-    """Check if paths from the given start unit contains multiple locks.
-
-    :param start: starting unit of paths to check
-    :param processor: processor containing the start unit
-    :param path_locks: map from a unit to the information of the path
-                       with maximum locks
-    :param capability: capability of lock paths under consideration
-    :raises PathLockError: if any paths originating from the given unit
-                           have multiple locks
-    """
-    succ_lst = tuple(processor.successors(start))
-    sat_params = itertools.starmap(
-        _PathLockCalc(
-            processor.nodes[start], succ_lst, capability, start, path_locks
-        ).calc_lock,
-        [
-            (units.UNIT_RLOCK_KEY, _PathDescriptor.make_read_desc),
-            (units.UNIT_WLOCK_KEY, _PathDescriptor.make_write_desc),
-        ],
-    )
-    path_locks[start] = _SatInfo(*sat_params)
+            if not path_desc.selector(path_locks[cur_port]):
+                raise PathLockError(
+                    f"Found a path starting at input port "
+                    f"${PathLockError.START_KEY} "
+                    f"with no ${PathLockError.LOCK_TYPE_KEY} locks for "
+                    f"capability ${PathLockError.CAP_KEY}.",
+                    path_desc.start,
+                    path_desc.lock_type,
+                    path_desc.capability,
+                )
 
 
 def _chk_seg_lock(seg_lock: int, seg_desc: _PathDescriptor) -> None:
@@ -446,26 +408,6 @@ def _chk_seg_lock(seg_lock: int, seg_desc: _PathDescriptor) -> None:
             seg_desc.start,
             seg_desc.lock_type,
             seg_desc.capability,
-        )
-
-
-def _chk_unit_flow(
-    min_width: object, capability_info: ComponentInfo, port_info: ComponentInfo
-) -> None:
-    """Check the flow volume from an input port to outputs.
-
-    :param min_width: minimum bus width
-    :param capability_info: information of the capability whose flow is
-                            checked
-    :param port_info: information of the port the flow is checked
-                      starting from
-    :raises BlockedCapError: if the minimum bus width is zero
-    """
-    if not min_width:
-        raise BlockedCapError(
-            f"${BlockedCapError.CAPABILITY_KEY} blocked from "
-            f"${BlockedCapError.PORT_KEY}",
-            exception.CapPortInfo(capability_info, port_info),
         )
 
 
@@ -548,7 +490,10 @@ def _get_anal_graph(processor: Graph) -> DiGraph:
     new_nodes: dict[object, int] = {}
 
     for idx, unit in hw_units:
-        _update_graph(idx, unit, processor, width_graph, new_nodes)
+        width_graph.add_node(
+            idx, **processor.nodes[unit], **{_OLD_NODE_KEY: unit}
+        )
+        new_nodes[unit] = idx
 
     basics.Self(basics.map_ex(edge, new_nodes) for edge in processor.edges)(
         width_graph.add_edges_from
@@ -636,55 +581,9 @@ def _unify_ports(graph: Graph, ports: Iterable[object]) -> int:
     graph.add_node(unified_port, **{UNIT_WIDTH_KEY: 0})
 
     for cur_port in ports:
-        _add_port_link(graph, cur_port, unified_port)
+        graph.nodes[unified_port][UNIT_WIDTH_KEY] += graph.nodes[cur_port][
+            UNIT_WIDTH_KEY
+        ]
+        graph.add_edge(cur_port, unified_port)
 
     return unified_port
-
-
-def _update_graph(
-    idx: _VT,
-    unit: _KT,
-    processor: Graph,
-    width_graph: Graph,
-    unit_idx_map: MutableMapping[_KT, _VT],
-) -> None:
-    """Update width graph structures.
-
-    :param idx: unit index
-    :param unit: unit name
-    :param processor: original processor
-    :param width_graph: bus width analysis graph
-    :param unit_idx_map: mapping between unit names and indices
-    """
-    width_graph.add_node(idx, **processor.nodes[unit], **{_OLD_NODE_KEY: unit})
-    unit_idx_map[unit] = idx
-
-
-def _update_lock(
-    old_lock: int, new_lock: int, path_desc: _PathDescriptor
-) -> int:
-    """Update the lock based on the current and proposed values.
-
-    The method initializes the current lock value if it hasn't already
-    been initialized, otherwise it makes sure the new value matches the
-    old one.
-
-    :param old_lock: lock value so far
-    :param new_lock: new proposed lock value
-    :param path_desc: descriptor of the path for which the lock is
-                      updated
-    :return: updated lock
-    :raises PathLockError: if the new value is different from the
-                           current one
-    """
-    if old_lock < 0 or new_lock == old_lock:
-        return new_lock
-
-    raise PathLockError(
-        f"Paths passing through ${PathLockError.START_KEY} have different "
-        f"${PathLockError.LOCK_TYPE_KEY} locks for capability "
-        f"${PathLockError.CAP_KEY}.",
-        path_desc.start,
-        path_desc.lock_type,
-        path_desc.capability,
-    )
