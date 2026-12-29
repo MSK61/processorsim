@@ -455,14 +455,11 @@ def _do_cap_checks(
     post_ord = tuple(networkx.dfs_postorder_nodes(processor))
 
     for cap, in_ports in cap_units:
+        cap_graph = _make_cap_graph(processor, cap)
+        cap_post_ord = _filter_by_cap(post_ord, cap, processor)
+
         for cur_chk in cap_checks:
-            cur_chk(
-                _make_cap_graph(processor, cap),
-                _filter_by_cap(post_ord, cap, processor),
-                cap,
-                in_ports,
-                out_ports,
-            )
+            cur_chk(cap_graph, cap_post_ord, cap, in_ports, out_ports)
 
 
 def _filter_by_cap(
