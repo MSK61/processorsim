@@ -459,7 +459,7 @@ def _fill_cp_util(
         program,
         util_info,
         functools.reduce(
-            lambda mem_busy, dst: _fill_unit(dst, util_info, mem_busy),
+            lambda mem_busy, dst: _fill_unit(mem_busy, dst, util_info),
             dst_units,
             cast(object, False),
         ),
@@ -506,13 +506,13 @@ def _fill_inputs(
 
 
 def _fill_unit(
-    unit: IInstrSink, util_info: BagValDict[str, InstrState], mem_busy: object
+    mem_busy: object, unit: IInstrSink, util_info: BagValDict[str, InstrState]
 ) -> object:
     """Fill an output with instructions from its predecessors.
 
+    :param mem_busy: memory busy flag
     :param unit: destination unit to fill
     :param util_info: unit utilization information
-    :param mem_busy: memory busy flag
     :return: new memory busy flag
     """
     mov_res = unit.fill_unit(util_info, mem_busy)
