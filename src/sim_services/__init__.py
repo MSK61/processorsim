@@ -520,7 +520,7 @@ def _fill_unit(
         sorted(mov_res.moved, key=~(basics.Self.index_in_host), reverse=True),
         util_info,
     )
-    return mov_res.mem_used or mem_busy
+    return mem_busy or mov_res.mem_used
 
 
 def _get_out_ports(processor: ProcessorDesc) -> map[str]:
