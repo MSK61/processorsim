@@ -594,7 +594,7 @@ def _issue_instr(
 
 def _regs_loaded(
     old_unit_util: Iterable[InstrState], instr: object
-) -> typing.Optional[InstrState]:
+) -> InstrState | None:
     """Check if the registers were previously loaded.
 
     :param old_unit_util: unit utilization information of the previous

@@ -44,7 +44,7 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable
 from itertools import starmap
 from operator import eq, itemgetter
-from typing import Any, Generic, Optional, TypeVar
+from typing import Any, Generic, TypeVar
 
 import fastcore.basics
 import more_itertools
@@ -59,7 +59,7 @@ _VT = TypeVar("_VT")
 
 
 def sorted_tuple(
-    elems: Iterable[Any], key: Optional[Callable[[Any], Any]] = None
+    elems: Iterable[Any], key: Callable[[Any], Any] | None = None
 ) -> tuple[Any, ...]:
     """Sort the elements.
 
@@ -79,7 +79,7 @@ class _IndexedSetBase(abc.ABC, Generic[_T]):
         """
         return format_obj(type(self).__name__, [repr(self._std_form_map)])
 
-    def get(self, elem: _T) -> Optional[_T]:
+    def get(self, elem: _T) -> _T | None:
         """
         :param elem: element to look up in this set
         :return: element in this set that matches the given one, or
