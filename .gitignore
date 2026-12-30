@@ -26,3 +26,6 @@ __pycache__
 # Snyk Security Extension - AI Rules (auto-generated)
 .github/instructions/snyk_rules.instructions.md
 src/*.egg-info
+docs/_build/*
+docs/src/*
+docs/tests/*
