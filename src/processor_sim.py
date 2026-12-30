@@ -48,7 +48,14 @@ import csv
 import itertools
 import logging
 import sys
-from collections.abc import Collection, Iterable, Mapping, Sized
+from collections.abc import (
+    Collection,
+    Iterable,
+    Mapping,
+    MutableMapping,
+    Sequence,
+    Sized,
+)
 from typing import IO, Annotated, Any
 
 import more_itertools
@@ -60,6 +67,7 @@ import hw_loading
 import program_utils
 import sim_services
 import type_checking
+from sim_services import InstrState
 
 
 def main(
@@ -218,15 +226,41 @@ def _cui_to_icu(
     )
 
     for cur_cp, uxi_util in cxuxi:
-        cp_util = uxi_util.items()
-
-        for unit, instr_lst in cp_util:
-            for instr in instr_lst:
-                ixcxu[instr.instr][cur_cp] = _InstrPosition(
-                    unit, instr.stalled
-                )
+        _fill_cp_util(cur_cp, uxi_util.items(), ixcxu)
 
     return ixcxu
+
+
+def _fill_cp_util(
+    clock_pulse: int,
+    cp_util: Iterable[Iterable[Iterable[InstrState]]],
+    ixcxu: Sequence[MutableMapping[int, _InstrPosition]],
+) -> None:
+    """Fill the given clock utilization into the IxCxU map.
+
+    :param clock_pulse: clock pulse
+    :param cp_util: clock pulse utilization information
+    :param ixcxu: InstructionxClockxUnit utilization map to fill
+    """
+    for unit, instr_lst in cp_util:
+        _fill_instr_lst(clock_pulse, unit, instr_lst, ixcxu)
+
+
+def _fill_instr_lst(
+    clock_pulse: int,
+    unit: object,
+    instr_lst: Iterable[InstrState],
+    ixcxu: Sequence[MutableMapping[int, _InstrPosition]],
+) -> None:
+    """Fill the given instructions into the IxCxU map.
+
+    :param clock_pulse: clock pulse
+    :param unit: unit currently executing the instructions
+    :param instr_lst: instructions to fill
+    :param ixcxu: InstructionxClockxUnit utilization map to fill
+    """
+    for instr in instr_lst:
+        ixcxu[instr.instr][clock_pulse] = _InstrPosition(unit, instr.stalled)
 
 
 def _get_flight_row(flight: _InstrFlight) -> list[str]:

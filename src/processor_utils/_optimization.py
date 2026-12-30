@@ -39,9 +39,10 @@
 #
 ############################################################
 
-import operator
+import itertools
 from collections import abc
 from logging import warning
+from operator import itemgetter
 
 import more_itertools
 import networkx
@@ -69,16 +70,7 @@ def chk_terminals(
     )
 
     for out_port in new_out_ports:
-        # an in-port turned in-out port
-        if out_port in orig_port_info.in_ports:
-            raise DeadInputError(
-                "No feasible path found from input port "
-                f"${DeadInputError.PORT_KEY} to any output ports",
-                out_port,
-            )
-
-        warning("Dead end detected at unit %s, removing...", out_port)
-        processor.remove_node(out_port)
+        _rm_dead_end(processor, out_port, orig_port_info.in_ports)
 
 
 def clean_struct(processor: DiGraph) -> None:
@@ -93,20 +85,7 @@ def clean_struct(processor: DiGraph) -> None:
     hw_units = networkx.topological_sort(processor)
 
     for unit in hw_units:
-        if processor.in_degree(unit):  # Skip in-ports.
-            unit_caps = frozenset(
-                _get_caps(processor.nodes[unit][UNIT_ROLES_KEY])
-            )
-            pred_caps = map(
-                lambda edge: _chk_edge(processor, edge, unit_caps),
-                tuple(processor.in_edges(unit)),
-            )
-            unit_caps = frozenset().union(*pred_caps)
-            processor.nodes[unit][UNIT_ROLES_KEY] = [
-                role
-                for role in processor.nodes[unit][UNIT_ROLES_KEY]
-                if role[ROLE_NAME_KEY] in unit_caps
-            ]
+        _clean_unit(processor, unit)
 
 
 def rm_empty_units(processor: Graph) -> None:
@@ -116,12 +95,12 @@ def rm_empty_units(processor: Graph) -> None:
 
     :param processor: processor to clean
     """
-    unit_entries = tuple(processor.nodes(UNIT_ROLES_KEY))
+    empty_entries = tuple(
+        itertools.filterfalse(itemgetter(1), processor.nodes(UNIT_ROLES_KEY))
+    )
 
-    for unit, roles in unit_entries:
-        if not roles:
-            warning("No capabilities defined for unit %s, removing...", unit)
-            processor.remove_node(unit)
+    for unit, _ in empty_entries:
+        _rm_empty_unit(processor, unit)
 
 
 def _chk_edge(
@@ -151,10 +130,69 @@ def _chk_edge(
     return common_caps
 
 
+def _clean_unit(processor: DiGraph, unit: object) -> None:
+    """Clean the given unit properties.
+
+    The function restricts the capabilities of the given unit to only
+    those supported by its predecessors. This may apply to any unit
+    unless it's an input port. It also removes incoming edges coming
+    from a predecessor unit having no capabilities in common with the
+    given unit.
+
+    :param processor: processor containing the unit
+    :param unit: unit to clean whose properties
+    """
+    if processor.in_degree(unit):  # Skip in-ports.
+        unit_caps = frozenset(_get_caps(processor.nodes[unit][UNIT_ROLES_KEY]))
+        pred_caps = map(
+            lambda edge: _chk_edge(processor, edge, unit_caps),
+            tuple(processor.in_edges(unit)),
+        )
+        unit_caps = frozenset().union(*pred_caps)
+        processor.nodes[unit][UNIT_ROLES_KEY] = [
+            role
+            for role in processor.nodes[unit][UNIT_ROLES_KEY]
+            if role[ROLE_NAME_KEY] in unit_caps
+        ]
+
+
 def _get_caps(roles: abc.Iterable[abc.Mapping[object, object]]) -> map[object]:
     """Extract the capabilities from the roles.
 
     :param roles: roles to extract capabilities from
     :return: capabilities corresponding to the given roles
     """
-    return map(operator.itemgetter(ROLE_NAME_KEY), roles)
+    return map(itemgetter(ROLE_NAME_KEY), roles)
+
+
+def _rm_dead_end(
+    processor: Graph, dead_end: object, in_ports: abc.Container[object]
+) -> None:
+    """Remove a dead end from the given processor.
+
+    A dead end is a port that looks like an output port after
+    optimization actions have cut it off real output ports.
+
+    :param processor: processor to remove the dead end from
+    :param dead_end: dead end to remove
+    :param in_ports: processor's original input ports
+    """
+    if dead_end in in_ports:  # an in-port turned in-out port
+        raise DeadInputError(
+            "No feasible path found from input port "
+            f"${DeadInputError.PORT_KEY} to any output ports",
+            dead_end,
+        )
+
+    warning("Dead end detected at unit %s, removing...", dead_end)
+    processor.remove_node(dead_end)
+
+
+def _rm_empty_unit(processor: Graph, unit: object) -> None:
+    """Remove a unit from the given processor.
+
+    :param processor: processor to remove the unit from
+    :param unit: unit to remove
+    """
+    warning("No capabilities defined for unit %s, removing...", unit)
+    processor.remove_node(unit)

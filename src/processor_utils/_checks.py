@@ -44,7 +44,7 @@ import itertools
 import typing
 from collections import abc
 from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
-from typing import Any
+from typing import Any, TypeVar
 
 import more_itertools
 import networkx
@@ -58,7 +58,9 @@ from .exception import BlockedCapError, ComponentInfo, PathLockError
 from .units import ROLE_NAME_KEY, UNIT_ROLES_KEY, UNIT_WIDTH_KEY
 
 _OLD_NODE_KEY: typing.Final = "old_node"
-_T = typing.TypeVar("_T")
+_CapT = TypeVar("_CapT")
+_T = TypeVar("_T")
+_UnitT = TypeVar("_UnitT")
 
 
 def chk_caps(processor: DiGraph) -> None:
@@ -187,19 +189,11 @@ class _PathLockCalc:
         one_lock = -1
 
         for cur_succ in self._succ_lst:
-            new_lock = path_desc.selector(self._path_locks[cur_succ])
-
-            if one_lock < 0:
-                one_lock = new_lock
-            elif new_lock != one_lock:
-                raise PathLockError(
-                    f"Paths passing through ${PathLockError.START_KEY} have "
-                    f"different ${PathLockError.LOCK_TYPE_KEY} locks for "
-                    f"capability ${PathLockError.CAP_KEY}.",
-                    path_desc.start,
-                    path_desc.lock_type,
-                    path_desc.capability,
-                )
+            one_lock = _update_lock(
+                one_lock,
+                path_desc.selector(self._path_locks[cur_succ]),
+                path_desc,
+            )
 
         return one_lock
 
@@ -316,17 +310,13 @@ def _chk_cap_flow(
     _dist_edge_caps(anal_graph)
 
     for cur_port in in_ports:
-        if not networkx.maximum_flow_value(
-            anal_graph, unit_anal_map[cur_port], unified_out
-        ):
-            port_name = port_name_func(cur_port)
-            raise BlockedCapError(
-                f"${BlockedCapError.CAPABILITY_KEY} blocked from "
-                f"${BlockedCapError.PORT_KEY}",
-                exception.CapPortInfo(
-                    capability_info, ComponentInfo(cur_port, port_name)
-                ),
-            )
+        _chk_unit_flow(
+            networkx.maximum_flow_value(
+                anal_graph, unit_anal_map[cur_port], unified_out
+            ),
+            capability_info,
+            ComponentInfo(cur_port, port_name_func(cur_port)),
+        )
 
 
 def _chk_cap_locks(
@@ -375,22 +365,42 @@ def _chk_in_locks(
     :raises PathLockError: if the paths at any port have no locks
     """
     for cur_port in in_ports:
-        for path_desc_fact in [
-            _PathDescriptor.make_read_desc,
-            _PathDescriptor.make_write_desc,
-        ]:
-            path_desc = path_desc_fact(capability, cur_port)
+        _chk_port_locks(cur_port, path_locks[cur_port], capability)
 
-            if not path_desc.selector(path_locks[cur_port]):
-                raise PathLockError(
-                    f"Found a path starting at input port "
-                    f"${PathLockError.START_KEY} "
-                    f"with no ${PathLockError.LOCK_TYPE_KEY} locks for "
-                    f"capability ${PathLockError.CAP_KEY}.",
-                    path_desc.start,
-                    path_desc.lock_type,
-                    path_desc.capability,
-                )
+
+def _chk_port_lock(in_lock_info: _SatInfo, path_desc: _PathDescriptor) -> None:
+    """Check if paths from the input port don't have exactly one lock.
+
+    :param in_lock_info: input lock information
+    :param path_desc: path descriptor
+    :raises PathLockError: if the paths at the given port have no locks
+    """
+    if not path_desc.selector(in_lock_info):
+        raise PathLockError(
+            f"Found a path starting at input port ${PathLockError.START_KEY} "
+            f"with no ${PathLockError.LOCK_TYPE_KEY} locks for capability "
+            f"${PathLockError.CAP_KEY}.",
+            path_desc.start,
+            path_desc.lock_type,
+            path_desc.capability,
+        )
+
+
+def _chk_port_locks(
+    in_port: object, in_lock_info: _SatInfo, capability: object
+) -> None:
+    """Check if paths from an input port don't have exactly one lock.
+
+    :param in_port: input port to check whose locks
+    :param in_lock_info: input lock information
+    :param capability: capability for which input paths are inspected
+    :raises PathLockError: if the paths at the given port have no locks
+    """
+    for path_desc_fact in [
+        _PathDescriptor.make_read_desc,
+        _PathDescriptor.make_write_desc,
+    ]:
+        _chk_port_lock(in_lock_info, path_desc_fact(capability, in_port))
 
 
 def _chk_seg_lock(seg_lock: int, seg_desc: _PathDescriptor) -> None:
@@ -408,6 +418,26 @@ def _chk_seg_lock(seg_lock: int, seg_desc: _PathDescriptor) -> None:
             seg_desc.start,
             seg_desc.lock_type,
             seg_desc.capability,
+        )
+
+
+def _chk_unit_flow(
+    min_width: object, capability_info: ComponentInfo, port_info: ComponentInfo
+) -> None:
+    """Check the flow volume from an input port to outputs.
+
+    :param min_width: minimum bus width
+    :param capability_info: information of the capability whose flow is
+                            checked
+    :param port_info: information of the port the flow is checked
+                      starting from
+    :raises BlockedCapError: if the minimum bus width is zero
+    """
+    if not min_width:
+        raise BlockedCapError(
+            f"${BlockedCapError.CAPABILITY_KEY} blocked from "
+            f"${BlockedCapError.PORT_KEY}",
+            exception.CapPortInfo(capability_info, port_info),
         )
 
 
@@ -437,29 +467,52 @@ def _dist_edge_caps(graph: DiGraph) -> None:
     _set_capacities(graph, _coll_cap_edges(graph))
 
 
+def _do_cap_check(
+    processor: DiGraph,
+    cap_checks: Iterable[
+        Callable[
+            [DiGraph, Generator[object], str, Iterable[str], tuple[Any, ...]],
+            None,
+        ]
+    ],
+    cap: str,
+    in_ports: Iterable[str],
+) -> None:
+    """Perform checks against all ports of the given capability.
+
+    :param processor: processor to check
+    :param cap_checks: checks to perform
+    :param cap: capability whose ports should be checked
+    :param in_ports: input ports supporting the given capability
+    """
+    cap_graph = _make_cap_graph(processor, cap)
+    cap_post_ord = _filter_by_cap(
+        tuple(networkx.dfs_postorder_nodes(processor)), cap, processor
+    )
+    out_ports = tuple(_port_defs.get_out_ports(processor))
+
+    for cur_chk in cap_checks:
+        cur_chk(cap_graph, cap_post_ord, cap, in_ports, out_ports)
+
+
 def _do_cap_checks(
     processor: DiGraph,
     cap_checks: Iterable[
         Callable[
-            [DiGraph, Generator[object], str, list[Any], tuple[Any, ...]], None
+            [DiGraph, Generator[object], str, Iterable[str], tuple[Any, ...]],
+            None,
         ]
     ],
 ) -> None:
-    """Perform per-capability checks.
+    """Perform checks against all capabilities.
 
     :param processor: processor to check
     :param cap_checks: checks to perform
     """
     cap_units = _get_cap_units(processor)
-    out_ports = tuple(_port_defs.get_out_ports(processor))
-    post_ord = tuple(networkx.dfs_postorder_nodes(processor))
 
-    for cap, in_ports in cap_units:
-        cap_graph = _make_cap_graph(processor, cap)
-        cap_post_ord = _filter_by_cap(post_ord, cap, processor)
-
-        for cur_chk in cap_checks:
-            cur_chk(cap_graph, cap_post_ord, cap, in_ports, out_ports)
+    for cap_port_info in cap_units:
+        _do_cap_check(processor, cap_checks, *cap_port_info)
 
 
 def _filter_by_cap(
@@ -514,21 +567,20 @@ def _get_cap_edge(graph: DiGraph, node: Any) -> Any:
         return more_itertools.first(graph.out_edges(node))
 
 
-def _get_cap_units(processor: DiGraph) -> abc.ItemsView[str, list[Any]]:
+def _get_cap_units(processor: DiGraph) -> abc.ItemsView[Any, list[Any]]:
     """Create a mapping between capabilities and supporting input ports.
 
     :param processor: processor to create a capability-port map for
     :return: an iterable of tuples. Each tuple represents a capability
              and its supporting units.
     """
-    cap_unit_map: dict[str, list[Any]] = {}
+    cap_unit_map: dict[Any, list[Any]] = {}
     in_ports = _port_defs.get_in_ports(processor)
 
     for cur_port in in_ports:
-        for cur_role in processor.nodes[cur_port][UNIT_ROLES_KEY]:
-            cap_unit_map.setdefault(cur_role[ROLE_NAME_KEY], []).append(
-                cur_port
-            )
+        _update_cap_map(
+            processor.nodes[cur_port][UNIT_ROLES_KEY], cap_unit_map, cur_port
+        )
 
     return cap_unit_map.items()
 
@@ -584,3 +636,50 @@ def _unify_ports(graph: Graph, ports: Iterable[object]) -> int:
         graph.add_edge(cur_port, unified_port)
 
     return unified_port
+
+
+def _update_cap_map(
+    roles: Iterable[Mapping[object, _CapT]],
+    cap_unit_map: abc.MutableMapping[_CapT, list[_UnitT]],
+    in_port: _UnitT,
+) -> None:
+    """Update the mapping from capabilities to supporting input ports.
+
+    :param roles: input port roles
+    :param cap_unit_map: mapping between capabilities and supporting
+                         input ports
+    :param in_port: input port to add to capability entries in the
+                    mapping
+    """
+    for cur_role in roles:
+        cap_unit_map.setdefault(cur_role[ROLE_NAME_KEY], []).append(in_port)
+
+
+def _update_lock(
+    old_lock: int, new_lock: int, path_desc: _PathDescriptor
+) -> int:
+    """Update the lock based on the current and proposed values.
+
+    The method initializes the current lock value if it hasn't already
+    been initialized, otherwise it makes sure the new value matches the
+    old one.
+
+    :param old_lock: lock value so far
+    :param new_lock: new proposed lock value
+    :param path_desc: descriptor of the path for which the lock is
+                      updated
+    :return: updated lock
+    :raises PathLockError: if the new value is different from the
+                           current one
+    """
+    if old_lock < 0 or new_lock == old_lock:
+        return new_lock
+
+    raise PathLockError(
+        f"Paths passing through ${PathLockError.START_KEY} have different "
+        f"${PathLockError.LOCK_TYPE_KEY} locks for capability "
+        f"${PathLockError.CAP_KEY}.",
+        path_desc.start,
+        path_desc.lock_type,
+        path_desc.capability,
+    )

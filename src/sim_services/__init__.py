@@ -39,25 +39,29 @@
 #
 ############################################################
 
-import collections.abc
 import copy
 import functools
 import typing
-from collections import defaultdict
-from collections.abc import Iterable, Mapping, MutableSequence, Sequence
+from collections import abc, defaultdict
+from collections.abc import (
+    Iterable,
+    Mapping,
+    MutableMapping,
+    MutableSequence,
+    Sequence,
+)
 from itertools import chain
 from typing import Any, TypeVar, cast
 
-import attr
 import more_itertools
-from attr import field, mutable
+from attr import field, frozen, mutable
 from fastcore import basics
 
 import errors
 import processor_utils.units
 from container_utils import BagValDict
 from processor_utils import ProcessorDesc
-from processor_utils.units import UnitModel
+from processor_utils.units import LockInfo, UnitModel
 from program_defs import HwInstruction
 from reg_access import AccessType, RegAccessQueue, RegAccQBuilder
 
@@ -92,7 +96,7 @@ class StallError(errors.SimErrorBase):
     STATE_KEY: typing.Final = "state"  # parameter key in message format
 
 
-@attr.frozen
+@frozen
 class HwSpec:
     """Hardware specification."""
 
@@ -192,8 +196,17 @@ class _IssueInfo:
     _exited: int = field(default=0, init=False)
 
 
+@frozen
+class _TransitionUtil:
+    """Utilization transition of a single unit between two pulses."""
+
+    old_util: abc.Collection[InstrState]
+
+    new_util: Iterable[InstrState]
+
+
 def _accept_in_unit(
-    input_iter: collections.abc.Iterator[UnitModel],
+    input_iter: abc.Iterator[UnitModel],
     instr_categ: str,
     accept_res: _AcceptStatus,
     util_info: BagValDict[str, InstrState],
@@ -250,6 +263,18 @@ def _add_wr_access(instr: int, builder: RegAccQBuilder) -> None:
     builder.append(AccessType.WRITE, instr)
 
 
+def _bld_cap_map(
+    cap_map: MutableMapping[object, list[UnitModel]], unit: UnitModel
+) -> None:
+    """Update the unit capabilities in the capability map.
+
+    :param cap_map: capability map to update
+    :param unit: unit whose capabilities to update
+    """
+    for cap in unit.roles:
+        cap_map.setdefault(cap, []).append(unit)
+
+
 def _build_acc_plan(
     program: Iterable[Iterable[Any]],
 ) -> dict[object, RegAccessQueue]:
@@ -277,8 +302,7 @@ def _build_cap_map(
     cap_map: dict[object, list[UnitModel]] = {}
 
     for unit in inputs:
-        for cap in unit.roles:
-            cap_map.setdefault(cap, []).append(unit)
+        _bld_cap_map(cap_map, unit)
 
     return cap_map
 
@@ -291,6 +315,47 @@ def _calc_unstalled(instructions: Iterable[InstrState]) -> int:
     return more_itertools.quantify(
         instructions, lambda instr: instr.stalled == StallState.NO_STALL
     )
+
+
+def _chk_data_stall(
+    unit_locks: LockInfo,
+    instr_index: object,
+    instr: HwInstruction,
+    acc_queues: Mapping[object, RegAccessQueue],
+    reqs_to_clear: MutableMapping[object, MutableSequence[object]],
+) -> StallState:
+    """Check if the instruction should have a data stall.
+
+    :param unit_locks: unit lock information
+    :param instr_index: index of the instruction to check whose data
+                        stall status
+    :param instr: instruction to check whose data stall status
+    :param acc_queues: planned access queues for registers
+    :param reqs_to_clear: requests to be cleared from the access queues
+    """
+    avail_reg_lists: list[Iterable[object]] = []
+
+    if not all(
+        _chk_avail_regs(avail_reg_lists, acc_queues, *chk_params)
+        for chk_params in [
+            (
+                unit_locks.rd_lock,
+                instr.sources,
+                [AccessType.READ, instr_index],
+            ),
+            (
+                unit_locks.wr_lock,
+                [instr.destination],
+                [AccessType.WRITE, instr_index],
+            ),
+        ]
+    ):
+        return StallState.DATA
+
+    for clr_reg in chain.from_iterable(avail_reg_lists):
+        reqs_to_clear.setdefault(clr_reg, []).append(instr_index)
+
+    return StallState.NO_STALL
 
 
 def _chk_full_stall(
@@ -333,48 +398,18 @@ def _chk_hazards(
     reqs_to_clear: dict[object, MutableSequence[object]] = {}
 
     for unit, new_unit_util in new_util:
-        for instr in new_unit_util:
-            if more_itertools.first_true(
-                old_util[unit],
-                pred=lambda old_instr: (
-                    old_instr.instr == instr.instr
-                    and old_instr.stalled != StallState.DATA
-                ),
-            ):
-                instr.stalled = StallState.STRUCTURAL
-            else:
-                avail_reg_lists: list[Iterable[object]] = []
-
-                if all(
-                    _chk_avail_regs(avail_reg_lists, acc_queues, *chk_params)
-                    for chk_params in [
-                        (
-                            name_unit_map[unit].lock_info.rd_lock,
-                            program[instr.instr].sources,
-                            [AccessType.READ, instr.instr],
-                        ),
-                        (
-                            name_unit_map[unit].lock_info.wr_lock,
-                            [program[instr.instr].destination],
-                            [AccessType.WRITE, instr.instr],
-                        ),
-                    ]
-                ):
-                    instr.stalled = StallState.NO_STALL
-
-                    for clr_reg in chain.from_iterable(avail_reg_lists):
-                        reqs_to_clear.setdefault(clr_reg, []).append(
-                            instr.instr
-                        )
-
-                else:
-                    instr.stalled = StallState.DATA
+        _stall_unit(
+            name_unit_map[unit].lock_info,
+            _TransitionUtil(old_util[unit], new_unit_util),
+            program,
+            acc_queues,
+            reqs_to_clear,
+        )
 
     items_to_clear = reqs_to_clear.items()
 
-    for reg, req_lst in items_to_clear:
-        for cur_req in req_lst:
-            acc_queues[reg].dequeue(cur_req)
+    for cur_clr_item in items_to_clear:
+        _clr_reqs(acc_queues, *cur_clr_item)
 
 
 def _chk_avail_regs(
@@ -401,6 +436,21 @@ def _chk_avail_regs(
 
     avail_regs.append(new_regs)
     return True
+
+
+def _clr_reqs(
+    acc_queues: Mapping[object, RegAccessQueue],
+    reg: object,
+    reqs: Iterable[object],
+) -> None:
+    """Clear the specified register requests from the access queue.
+
+    :param acc_queues: planned access queues for registers
+    :param reg: register to clear whose requests
+    :param reqs: requests to clear
+    """
+    for cur_req in reqs:
+        acc_queues[reg].dequeue(cur_req)
 
 
 def _clr_src_units(
@@ -556,3 +606,51 @@ def _issue_instr(
 
     if mem_access:
         accept_res.mem_used = True
+
+
+def _regs_loaded(
+    old_unit_util: Iterable[InstrState], instr: object
+) -> typing.Optional[InstrState]:
+    """Check if the registers were previously loaded.
+
+    :param old_unit_util: unit utilization information of the previous
+                          clock pulse
+    :param instr: index of the instruction whose registers are to be
+                  checked for being previously loaded
+    """
+    return more_itertools.first_true(
+        old_unit_util,
+        pred=lambda old_instr: (
+            old_instr.instr == instr and old_instr.stalled != StallState.DATA
+        ),
+    )
+
+
+def _stall_unit(
+    unit_locks: LockInfo,
+    trans_util: _TransitionUtil,
+    program: Sequence[HwInstruction],
+    acc_queues: Mapping[object, RegAccessQueue],
+    reqs_to_clear: MutableMapping[object, MutableSequence[object]],
+) -> None:
+    """Mark instructions in the given unit as stalled as needed.
+
+    :param unit_locks: unit lock information
+    :param trans_util: unit utilization transition information of the
+                       current and previous clock pulses
+    :param program: master instruction list
+    :param acc_queues: planned access queues for registers
+    :param reqs_to_clear: requests to be cleared from the access queues
+    """
+    for instr in trans_util.new_util:
+        instr.stalled = (
+            StallState.STRUCTURAL
+            if _regs_loaded(trans_util.old_util, instr.instr)
+            else _chk_data_stall(
+                unit_locks,
+                instr.instr,
+                program[instr.instr],
+                acc_queues,
+                reqs_to_clear,
+            )
+        )
