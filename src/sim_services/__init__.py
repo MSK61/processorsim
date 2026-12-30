@@ -43,13 +43,7 @@ import copy
 import functools
 import typing
 from collections import abc, defaultdict
-from collections.abc import (
-    Iterable,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
+from collections.abc import Iterable, Mapping, MutableSequence, Sequence
 from itertools import chain
 from typing import Any, TypeVar, cast
 
@@ -197,6 +191,15 @@ class _IssueInfo:
 
 
 @frozen
+class _ReqInfo:
+    """Information about a request to a register."""
+
+    req: object
+
+    reg: object
+
+
+@frozen
 class _TransitionUtil:
     """Utilization transition of a single unit between two pulses."""
 
@@ -264,7 +267,7 @@ def _add_wr_access(instr: int, builder: RegAccQBuilder) -> None:
 
 
 def _bld_cap_map(
-    cap_map: MutableMapping[object, list[UnitModel]], unit: UnitModel
+    cap_map: abc.MutableMapping[object, list[UnitModel]], unit: UnitModel
 ) -> None:
     """Update the unit capabilities in the capability map.
 
@@ -322,7 +325,7 @@ def _chk_data_stall(
     instr_index: object,
     instr: HwInstruction,
     acc_queues: Mapping[object, RegAccessQueue],
-    reqs_to_clear: MutableMapping[object, MutableSequence[object]],
+    reqs_to_clear: MutableSequence[_ReqInfo],
 ) -> StallState:
     """Check if the instruction should have a data stall.
 
@@ -353,7 +356,7 @@ def _chk_data_stall(
         return StallState.DATA
 
     for clr_reg in chain.from_iterable(avail_reg_lists):
-        reqs_to_clear.setdefault(clr_reg, []).append(instr_index)
+        reqs_to_clear.append(_ReqInfo(instr_index, clr_reg))
 
     return StallState.NO_STALL
 
@@ -395,7 +398,7 @@ def _chk_hazards(
     :param program: master instruction list
     :param acc_queues: planned access queues for registers
     """
-    reqs_to_clear: dict[object, MutableSequence[object]] = {}
+    reqs_to_clear: list[_ReqInfo] = []
 
     for unit, new_unit_util in new_util:
         _stall_unit(
@@ -406,10 +409,8 @@ def _chk_hazards(
             reqs_to_clear,
         )
 
-    items_to_clear = reqs_to_clear.items()
-
-    for cur_clr_item in items_to_clear:
-        _clr_reqs(acc_queues, *cur_clr_item)
+    for cur_req in reqs_to_clear:
+        acc_queues[cur_req.reg].dequeue(cur_req.req)
 
 
 def _chk_avail_regs(
@@ -436,21 +437,6 @@ def _chk_avail_regs(
 
     avail_regs.append(new_regs)
     return True
-
-
-def _clr_reqs(
-    acc_queues: Mapping[object, RegAccessQueue],
-    reg: object,
-    reqs: Iterable[object],
-) -> None:
-    """Clear the specified register requests from the access queue.
-
-    :param acc_queues: planned access queues for registers
-    :param reg: register to clear whose requests
-    :param reqs: requests to clear
-    """
-    for cur_req in reqs:
-        acc_queues[reg].dequeue(cur_req)
 
 
 def _clr_src_units(
@@ -631,7 +617,7 @@ def _stall_unit(
     trans_util: _TransitionUtil,
     program: Sequence[HwInstruction],
     acc_queues: Mapping[object, RegAccessQueue],
-    reqs_to_clear: MutableMapping[object, MutableSequence[object]],
+    reqs_to_clear: MutableSequence[_ReqInfo],
 ) -> None:
     """Mark instructions in the given unit as stalled as needed.
 
