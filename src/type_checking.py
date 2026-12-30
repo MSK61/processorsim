@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 """wrappers for appeasing type checkers"""
 
 ############################################################
