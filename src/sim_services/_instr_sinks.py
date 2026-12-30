@@ -51,7 +51,7 @@ import fastcore.basics
 import more_itertools
 from attr import field, frozen
 
-import processor_utils.units
+import processor_utils.unit_services
 import program_defs
 from container_utils import BagValDict
 
@@ -278,7 +278,7 @@ class UnitSink(IInstrSink):
         """Predecessor names."""
         return map(~(fastcore.basics.Self.name), self.unit.predecessors)
 
-    unit: processor_utils.units.FuncUnit
+    unit: processor_utils.unit_services.FuncUnit
 
     program: collections.abc.Sequence[program_defs.HwInstruction]
 

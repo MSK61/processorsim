@@ -49,7 +49,7 @@ import test_utils
 from test_utils import chk_warnings, read_proc_file
 
 from processor_utils import ProcessorDesc
-from processor_utils.units import FuncUnit, LockInfo, UnitModel
+from processor_utils.unit_services import FuncUnit, LockInfo, UnitModel
 
 
 class TestClean:

@@ -50,7 +50,7 @@ from attr import frozen
 
 import hw_loading
 import processor_utils
-from processor_utils import units
+from processor_utils import unit_services
 
 
 @frozen
@@ -100,7 +100,7 @@ class TestHwDescLoad:
         :param in_params: test input parameters
         :param exp_results: test expected results
         """
-        lock_info = units.LockInfo(True, True)
+        lock_info = unit_services.LockInfo(True, True)
         with (
             open(
                 os.path.join(
@@ -114,7 +114,7 @@ class TestHwDescLoad:
                     [],
                     [],
                     [
-                        units.UnitModel(
+                        unit_services.UnitModel(
                             "full system",
                             1,
                             {in_params.capability: False},
@@ -160,16 +160,16 @@ def _get_checks(proc_mock, ability_mock, capability):
             {
                 "units": [
                     {
-                        units.UNIT_NAME_KEY: "full system",
-                        units.UNIT_WIDTH_KEY: 1,
-                        units.UNIT_ROLES_KEY: [
+                        unit_services.UNIT_NAME_KEY: "full system",
+                        unit_services.UNIT_WIDTH_KEY: 1,
+                        unit_services.UNIT_ROLES_KEY: [
                             {
-                                units.ROLE_NAME_KEY: capability,
-                                units.ROLE_MEM_KEY: False,
+                                unit_services.ROLE_NAME_KEY: capability,
+                                unit_services.ROLE_MEM_KEY: False,
                             }
                         ],
-                        units.UNIT_RLOCK_KEY: True,
-                        units.UNIT_WLOCK_KEY: True,
+                        unit_services.UNIT_RLOCK_KEY: True,
+                        unit_services.UNIT_WLOCK_KEY: True,
                     }
                 ],
                 "dataPath": [],

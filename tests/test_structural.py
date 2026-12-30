@@ -47,8 +47,8 @@ from attr import frozen
 from test_utils import get_util_tbl
 
 import processor_utils
-from processor_utils import ProcessorDesc, units
-from processor_utils.units import LockInfo, UnitModel
+from processor_utils import ProcessorDesc, unit_services
+from processor_utils.unit_services import LockInfo, UnitModel
 from program_defs import HwInstruction
 from sim_services import HwSpec, simulate
 from sim_services.sim_defs import StallState
@@ -80,19 +80,19 @@ class TestStructural:
                     {
                         "units": [
                             {
-                                units.UNIT_NAME_KEY: "full system",
-                                units.UNIT_WIDTH_KEY: 2,
-                                units.UNIT_ROLES_KEY: [
+                                unit_services.UNIT_NAME_KEY: "full system",
+                                unit_services.UNIT_WIDTH_KEY: 2,
+                                unit_services.UNIT_ROLES_KEY: [
                                     {
-                                        units.ROLE_NAME_KEY: "ALU",
-                                        units.ROLE_MEM_KEY: True,
+                                        unit_services.ROLE_NAME_KEY: "ALU",
+                                        unit_services.ROLE_MEM_KEY: True,
                                     }
                                 ],
                                 **{
                                     attr: True
                                     for attr in [
-                                        units.UNIT_RLOCK_KEY,
-                                        units.UNIT_WLOCK_KEY,
+                                        unit_services.UNIT_RLOCK_KEY,
+                                        unit_services.UNIT_WLOCK_KEY,
                                     ]
                                 },
                             }
@@ -194,7 +194,8 @@ class TestHazards:
             for name, width, uses_mem in in_params.out_unit_params
         )
         out_units = (
-            units.FuncUnit(out_unit, [in_unit]) for out_unit in out_units
+            unit_services.FuncUnit(out_unit, [in_unit])
+            for out_unit in out_units
         )
         cp1_util = (
             "input",

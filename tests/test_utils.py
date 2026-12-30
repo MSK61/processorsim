@@ -53,7 +53,7 @@ import program_utils
 import sim_services.sim_defs
 import type_checking
 from processor_utils import ProcessorDesc
-from processor_utils.units import LockInfo, UnitModel
+from processor_utils.unit_services import LockInfo, UnitModel
 
 TEST_DATA_DIR = join(test_env.TEST_DIR, "data")
 
@@ -102,7 +102,7 @@ def chk_two_units(proc_dir, proc_file):
     assert proc_desc == ProcessorDesc(
         [UnitModel("input", 1, {"ALU": False}, LockInfo(True, False))],
         [
-            processor_utils.units.FuncUnit(
+            processor_utils.unit_services.FuncUnit(
                 UnitModel("output", 1, {"ALU": False}, wr_lock),
                 proc_desc.in_ports,
             )

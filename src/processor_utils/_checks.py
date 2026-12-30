@@ -53,9 +53,9 @@ from fastcore import basics
 from more_itertools import one
 from networkx import DiGraph, Graph
 
-from . import _port_defs, cap_anal_utils, exception, units
+from . import _port_services, cap_anal_utils, exception, unit_services
 from .exception import BlockedCapError, ComponentInfo, PathLockError
-from .units import ROLE_NAME_KEY, UNIT_ROLES_KEY, UNIT_WIDTH_KEY
+from .unit_services import ROLE_NAME_KEY, UNIT_ROLES_KEY, UNIT_WIDTH_KEY
 
 _OLD_NODE_KEY: typing.Final = "old_node"
 _CapT = TypeVar("_CapT")
@@ -342,8 +342,11 @@ def _chk_cap_locks(
                 processor.nodes[unit], succ_lst, capability, unit, path_locks
             ).calc_lock,
             [
-                (units.UNIT_RLOCK_KEY, _PathDescriptor.make_read_desc),
-                (units.UNIT_WLOCK_KEY, _PathDescriptor.make_write_desc),
+                (unit_services.UNIT_RLOCK_KEY, _PathDescriptor.make_read_desc),
+                (
+                    unit_services.UNIT_WLOCK_KEY,
+                    _PathDescriptor.make_write_desc,
+                ),
             ],
         )
         path_locks[unit] = _SatInfo(*sat_params)
@@ -489,7 +492,7 @@ def _do_cap_check(
     cap_post_ord = _filter_by_cap(
         tuple(networkx.dfs_postorder_nodes(processor)), cap, processor
     )
-    out_ports = tuple(_port_defs.get_out_ports(processor))
+    out_ports = tuple(_port_services.get_out_ports(processor))
 
     for cur_chk in cap_checks:
         cur_chk(cap_graph, cap_post_ord, cap, in_ports, out_ports)
@@ -575,7 +578,7 @@ def _get_cap_units(processor: DiGraph) -> abc.ItemsView[Any, list[Any]]:
              and its supporting units.
     """
     cap_unit_map: dict[Any, list[Any]] = {}
-    in_ports = _port_defs.get_in_ports(processor)
+    in_ports = _port_services.get_in_ports(processor)
 
     for cur_port in in_ports:
         _update_cap_map(

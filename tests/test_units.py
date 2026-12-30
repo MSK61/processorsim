@@ -45,8 +45,8 @@ import test_utils
 from fastcore import basics
 
 import processor_utils
-from processor_utils import ProcessorDesc, units
-from processor_utils.units import FuncUnit, LockInfo, UnitModel
+from processor_utils import ProcessorDesc, unit_services
+from processor_utils.unit_services import FuncUnit, LockInfo, UnitModel
 
 
 class TestCoverage:
@@ -97,19 +97,19 @@ class TestExpAttr:
             {
                 "units": [
                     {
-                        units.UNIT_NAME_KEY: "full system",
-                        units.UNIT_WIDTH_KEY: 1,
-                        units.UNIT_ROLES_KEY: [
+                        unit_services.UNIT_NAME_KEY: "full system",
+                        unit_services.UNIT_WIDTH_KEY: 1,
+                        unit_services.UNIT_ROLES_KEY: [
                             {
-                                units.ROLE_NAME_KEY: "ALU",
-                                units.ROLE_MEM_KEY: True,
+                                unit_services.ROLE_NAME_KEY: "ALU",
+                                unit_services.ROLE_MEM_KEY: True,
                             }
                         ],
                         **{
                             attr: True
                             for attr in [
-                                units.UNIT_RLOCK_KEY,
-                                units.UNIT_WLOCK_KEY,
+                                unit_services.UNIT_RLOCK_KEY,
+                                unit_services.UNIT_WLOCK_KEY,
                             ]
                         },
                     }

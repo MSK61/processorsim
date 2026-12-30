@@ -50,7 +50,7 @@ from pytest import mark, raises
 from test_utils import chk_warnings, read_proc_file
 
 import processor_utils
-from processor_utils import exception, units
+from processor_utils import exception, unit_services
 from str_utils import ICaseString
 
 
@@ -116,8 +116,11 @@ class TestDupCap:
         caplog.set_level(WARNING)
         in_file = "twoCapabilitiesWithSameNameAndDifferentCaseInTwoUnits.yaml"
         processor = (
-            units.UnitModel(
-                unit_name, 1, {"ALU": False}, units.LockInfo(True, True)
+            unit_services.UnitModel(
+                unit_name,
+                1,
+                {"ALU": False},
+                unit_services.LockInfo(True, True),
             )
             for unit_name in ["core 1", "core 2"]
         )

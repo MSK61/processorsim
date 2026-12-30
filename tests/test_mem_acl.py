@@ -44,7 +44,7 @@ import pytest
 from test_env import TEST_DIR
 
 import processor_utils
-from processor_utils import units
+from processor_utils import unit_services
 
 
 class TestPartialMem:
@@ -56,12 +56,12 @@ class TestPartialMem:
             {
                 "units": [
                     {
-                        units.UNIT_NAME_KEY: TEST_DIR,
-                        units.UNIT_WIDTH_KEY: 1,
-                        units.UNIT_ROLES_KEY: [
+                        unit_services.UNIT_NAME_KEY: TEST_DIR,
+                        unit_services.UNIT_WIDTH_KEY: 1,
+                        unit_services.UNIT_ROLES_KEY: [
                             {
-                                units.ROLE_NAME_KEY: name,
-                                units.ROLE_MEM_KEY: uses_mem,
+                                unit_services.ROLE_NAME_KEY: name,
+                                unit_services.ROLE_MEM_KEY: uses_mem,
                             }
                             for name, uses_mem in [
                                 ("ALU", False),
@@ -71,8 +71,8 @@ class TestPartialMem:
                         **{
                             attr: True
                             for attr in [
-                                units.UNIT_RLOCK_KEY,
-                                units.UNIT_WLOCK_KEY,
+                                unit_services.UNIT_RLOCK_KEY,
+                                unit_services.UNIT_WLOCK_KEY,
                             ]
                         },
                     }
@@ -83,11 +83,11 @@ class TestPartialMem:
             [],
             [],
             [
-                units.UnitModel(
+                unit_services.UnitModel(
                     TEST_DIR,
                     1,
                     {"ALU": False, "MEM": True},
-                    units.LockInfo(True, True),
+                    unit_services.LockInfo(True, True),
                 )
             ],
             [],

@@ -46,7 +46,7 @@ from pytest import mark
 from test_utils import read_proc_file
 
 import processor_utils
-from processor_utils.units import FuncUnit, LockInfo, UnitModel
+from processor_utils.unit_services import FuncUnit, LockInfo, UnitModel
 
 
 class TestProcessors:

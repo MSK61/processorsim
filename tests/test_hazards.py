@@ -46,7 +46,7 @@ from test_type_chks import create_hw_instr
 from test_utils import get_lists, get_util_info, get_util_tbl
 
 from processor_utils import ProcessorDesc
-from processor_utils.units import FuncUnit, LockInfo, UnitModel
+from processor_utils.unit_services import FuncUnit, LockInfo, UnitModel
 from program_defs import HwInstruction
 from sim_services import HwSpec, simulate
 from sim_services.sim_defs import StallState

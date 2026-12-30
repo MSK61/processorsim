@@ -48,13 +48,13 @@ import more_itertools
 import networkx
 from networkx import DiGraph, Graph
 
-from . import _port_defs
+from . import _port_services
 from .exception import DeadInputError
-from .units import ROLE_NAME_KEY, UNIT_ROLES_KEY
+from .unit_services import ROLE_NAME_KEY, UNIT_ROLES_KEY
 
 
 def chk_terminals(
-    processor: DiGraph, orig_port_info: _port_defs.PortGroup
+    processor: DiGraph, orig_port_info: _port_services.PortGroup
 ) -> None:
     """Check if new terminals have appeared after optimization.
 
@@ -65,9 +65,9 @@ def chk_terminals(
     :param orig_port_info: original port information(before
                            optimization)
     """
-    new_out_ports = frozenset(_port_defs.get_out_ports(processor)).difference(
-        orig_port_info.out_ports
-    )
+    new_out_ports = frozenset(
+        _port_services.get_out_ports(processor)
+    ).difference(orig_port_info.out_ports)
 
     for out_port in new_out_ports:
         _rm_dead_end(processor, out_port, orig_port_info.in_ports)

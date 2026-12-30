@@ -45,7 +45,7 @@ from typing import Any
 import networkx
 from networkx import DiGraph
 
-from .units import UNIT_WIDTH_KEY
+from .unit_services import UNIT_WIDTH_KEY
 
 
 def split_nodes(graph: DiGraph) -> dict[Any, object]:

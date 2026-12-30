@@ -49,7 +49,7 @@ from test_utils import ValInStrCheck, chk_error, read_proc_file
 
 from processor_utils import exception, load_proc_desc
 from processor_utils.exception import PathLockError
-from processor_utils.units import (
+from processor_utils.unit_services import (
     ROLE_MEM_KEY,
     ROLE_NAME_KEY,
     UNIT_NAME_KEY,

@@ -68,9 +68,9 @@ from container_utils import IndexedSet, SelfIndexSet
 from errors import UndefElemError
 from str_utils import ICaseString
 
-from . import _checks, _optimization, _port_defs, units
+from . import _checks, _optimization, _port_services, unit_services
 from .exception import BadEdgeError, BadWidthError, DupElemError
-from .units import (
+from .unit_services import (
     ROLE_NAME_KEY,
     UNIT_NAME_KEY,
     UNIT_RLOCK_KEY,
@@ -460,10 +460,10 @@ def _get_unit_entry(name: str, attrs: Mapping[str, Any]) -> UnitModel:
         name,
         attrs[UNIT_WIDTH_KEY],
         dict(
-            mapt(role.get, [ROLE_NAME_KEY, units.ROLE_MEM_KEY])
+            mapt(role.get, [ROLE_NAME_KEY, unit_services.ROLE_MEM_KEY])
             for role in attrs[UNIT_ROLES_KEY]
         ),
-        units.LockInfo(*lock_attrs),
+        unit_services.LockInfo(*lock_attrs),
     )
 
 
@@ -568,7 +568,7 @@ def _prep_proc_desc(processor: DiGraph) -> None:
                              width
     """
     _checks.chk_cycles(processor)
-    port_info = _port_defs.PortGroup(  # type: ignore[call-arg]
+    port_info = _port_services.PortGroup(  # type: ignore[call-arg]
         basics.Self(processor)
     )
     _optimization.clean_struct(processor)

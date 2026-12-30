@@ -59,7 +59,9 @@ class TestSplit:
         )  # The first node is effectively 0.
 
         for in_node in [0, 1]:
-            graph.nodes[in_node][processor_utils.units.UNIT_WIDTH_KEY] = 1
+            graph.nodes[in_node][
+                processor_utils.unit_services.UNIT_WIDTH_KEY
+            ] = 1
 
         assert processor_utils.cap_anal_utils.split_nodes(graph)[1] == 7
 

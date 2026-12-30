@@ -58,10 +58,10 @@ from attr import field, frozen, mutable
 from fastcore import basics
 
 import errors
-import processor_utils.units
+import processor_utils.unit_services
 from container_utils import BagValDict
 from processor_utils import ProcessorDesc
-from processor_utils.units import LockInfo, UnitModel
+from processor_utils.unit_services import LockInfo, UnitModel
 from program_defs import HwInstruction
 from reg_access import AccessType, RegAccessQueue, RegAccQBuilder
 
@@ -505,7 +505,7 @@ def _fill_cp_util(
         ),
     )
     _fill_inputs(
-        _build_cap_map(processor_utils.units.sorted_models(in_units)),
+        _build_cap_map(processor_utils.unit_services.sorted_models(in_units)),
         program,
         util_info,
         functools.reduce(
