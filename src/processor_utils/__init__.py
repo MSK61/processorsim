@@ -39,8 +39,6 @@
 
 import itertools
 import operator
-import os
-import sys
 import typing
 from collections.abc import (
     Collection,
@@ -220,11 +218,6 @@ def _add_role(
         )
     else:
         _add_new_role(unit, role, roles_list, unit_cap_reg, global_cap_reg)
-
-
-def _add_src_path() -> None:
-    """Add the source path to the python search path."""
-    sys.path.append(os.path.join(os.path.dirname(__file__), os.pardir))
 
 
 def _add_unit(
@@ -668,6 +661,3 @@ def _make_processor(proc_graph: DiGraph) -> ProcessorDesc:
                 in_out_ports.append(unit.model)
 
     return ProcessorDesc(in_ports, out_ports, in_out_ports, internal_units)
-
-
-_add_src_path()
