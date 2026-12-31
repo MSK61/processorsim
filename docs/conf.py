@@ -42,7 +42,6 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
 import os
-import os.path
 import sys
 
 _MOD_DIRS = ["src", "tests"]
