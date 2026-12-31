@@ -179,7 +179,7 @@ def _get_checks(proc_mock, ability_mock, capability):
 
 
 def main():
-    """entry point for running test in this module"""
+    """Entry point for running test in this module."""
     pytest.main([__file__])
 
 

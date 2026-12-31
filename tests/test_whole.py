@@ -117,7 +117,7 @@ def _assert_res(actual_res, exp_res_stream, exp_res):
 
 
 def main():
-    """entry point for running test in this module"""
+    """Entry point for running test in this module."""
     pytest.main([__file__])
 
 

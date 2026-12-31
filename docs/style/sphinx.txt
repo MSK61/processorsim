@@ -1,0 +1,130 @@
+"""
+describes the style guide for docstrings
+
+This's the module docstring. All rules in this file shall not apply to
+module docstrings; they're only meant for class/method/function
+docstrings.
+"""
+
+
+def desc_py_doc():
+    """Describe python docstrings in a single summary line."""
+
+
+def desc_func_doc(
+    x: int, y: int, z: int, another: int, u: int, v: int, w: int
+) -> int:
+    """Describe function docstrings in a single summary line.
+
+    The documentation of this function explains the rules for function
+    (and method) docstrings. This docstring itself is a live example and
+    reflects the rules it describes.
+
+    A function docstring shall comprise 3 sections:
+    1. a summary line,
+    2. a detailed description, and
+    3. a description of the function's parameters, return values and
+    raised exceptions.
+
+    All 3 sections are optional, but if present, they shall be in the
+    order above. The docstring shall contain at least one section. All
+    lines in the docstring shall be 72 characters at most(including any
+    indentation). Indentation shall use spaces only(no tabs). Sections
+    shall be separated by a blank line.
+
+    A line shall not be wrapped prematurely if it can still take more
+    words from the following line. Such lines shall be re-formatted to
+    be as long as possible within the line length limit(72 characters).
+    On the other hand, long lines shall be wrapped at a word boundary
+    and the following lines shall have the same indentation as the
+    leading line; the params section may have some exceptions to this
+    rule, as will be explained later.
+
+    All sections shall start on a new line. The closing triple quotes
+    shall be on a new line. No blank lines shall be present before the
+    closing triple quotes; the closing triple quotes line shall right
+    after the last non-blank line. The summary section has some
+    exceptions to these rules, as explained below.
+
+    1. summary section
+    A summary line, if present, shall fit on a single line. It shall
+    start with a capital letter and end with a period. It shall be on
+    the same line as the opening triple quotes. It shall start right
+    after the opening triple quotes, with no spaces in between. If no
+    other sections are present in the docstring, the closing triple
+    quotes shall be on the same line as the summary line, right after
+    the period, and the whole line shall still respect the 72 character
+    limit.
+
+    2. detailed description section
+    The detailed description section, if present, may contain multiple
+    paragraphs. Each paragraph shall be separated by a blank line.
+
+    3. params section
+    The params section, if present, shall describe the function's
+    parameters, return values, and raised exceptions. It's characterized
+    by the :param:, :return: and :raises: tags of the sphinx/reST
+    style. No blank lines are allowed in this section. All function
+    parameters(if any) shall be described in the order they appear in
+    the function signature. The return value and raised exceptions are
+    optional and mayn't be documented. Only a single return value may be
+    documented while multiple exceptions may be documented. A function
+    with None as the return value shall have no return documentation.
+    Parameter types(:param type:) and the return type(:rtype:) shall not
+    be documented.
+
+    The previous paragraph was the last in the detailed description
+    section. The next paragraph is the params section.
+
+    :param x: parameter described in a single line
+    :param y: parameter having a long description that has to span
+              multiple lines
+    :param z: parameter describing indentation rules. If a parameter
+              description spans multiple lines, all lines following the
+              first line in a shall be indented to start at the same
+              column as the description of the first line(after the ": "
+              separator).
+    :param another: parameter with different indentation. A parameter
+                    description spanning multiple lines will have its
+                    lines indented to align with the first line of this
+                    parameter. This may vary from one parameter to
+                    another. Compare here to the previous parameter
+                    ``z``.
+    :param u: parameter describing single clause descriptions. A
+              parameter whose description is only a single clause shall
+              always start with a small letter and shall not end with a
+              period. The single clause itself may fit on a single line
+              (as with param ``x`` above), or span multiple lines(as
+              with param ``y`` above), in which case indentation rules
+              shall also apply.
+    :param v: parameter describing multi-clause descriptions. If a
+              parameter description contains multiple sentences, the
+              first clause may start with a small or capital letter and
+              every other sentence shall start with a capital letter.
+              All sentences shall end with a period.
+    :param w: parameter describing the style. A parameter description
+              shall never start with definite(the) or indefinite(a/an)
+              articles.
+    :return: optional return description. All rules explained above for
+             parameters apply to the return description here as well, if
+             present. The only rule that's bent here is that the return
+             description may start with an indefinite article(a/an), but
+             still not with a definite article(the).
+    :raises RuntimeError: if something bad happens. All parameter
+                          description rules shall apply here. Moreover,
+                          the exception description shall always start
+                          with the word "if", strictly in lower case.
+    """
+
+
+class ClassDocstring:
+    """Class docstring explanation.
+
+    The same general rules and style in function docstrings apply here.
+    Exceptions are:
+    1. The summary line shall not start with definite(the) or indefinite
+    (a/an) articles.
+    2. The third section in function docstrings(params section) shall be
+    replaced by the attributes section, and thus won't inherit the rules
+    and structure of the params section.
+    """

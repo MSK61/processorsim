@@ -333,7 +333,7 @@ def _get_test_units(proc_desc, lock_prop):
 
 
 def main():
-    """entry point for running test in this module"""
+    """Entry point for running test in this module."""
     pytest.main([__file__])
 
 

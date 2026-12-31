@@ -115,7 +115,7 @@ class TestIsa:
 
 
 def main():
-    """entry point for running test in this module"""
+    """Entry point for running test in this module."""
     pytest.main([__file__])
 
 
